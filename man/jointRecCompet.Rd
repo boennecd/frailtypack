@@ -90,7 +90,7 @@ of the random effect in the likelihood. Possible values are 'squared' or 'expone
 Default is 'squared'. See Details.}
 
 \item{GHpoints}{Integer. Number of nodes for Gauss-Hermite integration
-to marginalize random effects/frailties. Default is 32.}
+to marginalize random effects/frailties. Choose 1 to 256. The default is 32.}
 
 \item{tolerance}{Numeric, length 3. Optimizer's tolerance for (1) successive change
 in parameter values, (2) log likelihood, and (3) score, respectively.}

@@ -335,6 +335,8 @@
 #' curvature at each likelihood evaluation. Set \code{adaptatif = 0}.
 #' With \code{int.method = 1}, adapt both trial and patient rules.
 #' With \code{int.method = 2}, only the patient rule uses quadrature.
+#' With \code{int.method = 4}, only the trial rule uses quadrature.
+#' The new trial rule includes the Gaussian prior once for each trial.
 #' @param genz.level Supply an integer from 2 to 16 for a Genz-Keister
 #' grid. The default \code{NULL} uses Gauss-Hermite. The same methods
 #' as for \code{adaptive} apply. Check convergence with signed weights.
@@ -662,8 +664,8 @@ jointSurroPenal = function(data,maxit = 50, indicator.zeta = 1, indicator.alpha 
                               pte.nmc=500,pte.boot=FALSE,pte.nboot=2000,pte.boot.nmc=500,pte.integ.type=2, adaptive = FALSE, genz.level = NULL){
 
   # The initial followup time. The default value is 0
-  rule <- gh_rule(order = nb.gh, genz.level = genz.level, adaptive = adaptive)
-  if (any(rule[2:3] != 0L) && (adaptatif != 0 || !int.method %in% c(1, 2)))
+  rule <- gh_rule(order = 1L, genz.level = genz.level, adaptive = adaptive)
+  if (any(rule[2:3] != 0L) && (adaptatif != 0 || !int.method %in% c(1, 2, 4)))
     stop("Use a supported quadrature method and adaptatif = 0 with adaptive or genz.level.")
   data$initTime <- 0
   pfs <- 1 # pfs : used to specified if the time to progression should be censored by the death time (0) or not (1). The default is 1. In this case, death is included in the surrogate endpoint.

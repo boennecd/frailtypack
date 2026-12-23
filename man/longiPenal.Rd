@@ -145,7 +145,7 @@ Details). The default is \code{"Standard"}.}
 \item{seed.MC}{Monte-carlo integration points selection (1=fixed, 0=random)}
 
 \item{n.nodes}{Number of nodes for the Gauss-Hermite quadrature or the
-Monte-carlo method. They can be chosen among 5, 7, 9, 12, 15, 20 and 32
+Monte-carlo method. They can be chosen among 5, 7, 9, 12, 15, 20, 32 and 100
 for the GH quadrature and any number for the Monte-carlo method. The default is 9.}
 
 \item{LIMparam}{Convergence threshold of the Marquardt algorithm for the

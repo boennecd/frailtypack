@@ -201,8 +201,16 @@
     EPS <- formatC(object$EPS, d, format = "g")
     cat(c("  Parameters = ",EPS[1], "Likelihood = ", EPS[2], "Gradient = ", EPS[3]), "\n")
     if(object$parameter["int.method"] == 0) cat(c("Estimation based on the Monte Carlo integration\n"))
-    if(object$parameter["int.method"] == 1) cat(c("Estimation based on Gaussian-Hermite quadrature integration\n"))
-    if(object$parameter["int.method"] %in% c(2,4)) cat(c("Estimation based on a combination of both Gaussian-Hermite quadrature and Monte Carlo integration\n"))
+    if (isTRUE(x = object$adaptive) || !is.null(x = object$genz.level)) {
+      if (object$parameter["int.method"] == 2)
+        cat("Trial effects use Monte Carlo integration. Patient effects use\n")
+      if (object$parameter["int.method"] == 4)
+        cat("Patient effects use Monte Carlo integration. Trial effects use\n")
+      print_gh_rule(x = object, order = object$parameter["nb.gh"])
+    } else {
+      if(object$parameter["int.method"] == 1) cat(c("Estimation based on Gaussian-Hermite quadrature integration\n"))
+      if(object$parameter["int.method"] %in% c(2,4)) cat(c("Estimation based on a combination of both Gaussian-Hermite quadrature and Monte Carlo integration\n"))
+    }
     if(object$parameter["int.method"] == 3) cat(c("Estimation based on the Laplace approximation integration\n"))
   }
 

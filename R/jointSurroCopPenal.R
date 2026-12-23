@@ -528,7 +528,7 @@ jointSurroCopPenal = function(data, maxit = 40, indicator.alpha = 1, frail.base 
 
  # The initial followup time. The default value is 0
   # some initializations jointSurroPenal()
-  rule <- gh_rule(order = nb.gh, genz.level = genz.level, adaptive = adaptive)
+  rule <- gh_rule(order = 1L, genz.level = genz.level, adaptive = adaptive)
   if (any(rule[2:3] != 0L) && (adaptatif != 0 || !int.method %in% 1))
     stop("Use a supported quadrature method and adaptatif = 0 with adaptive or genz.level.")
   data$initTime <- 0

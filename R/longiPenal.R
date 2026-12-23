@@ -231,7 +231,7 @@
 #'   algorithm for the multivariate non-adaptive Gaussian quadrature (see
 #'   Details). The default is \code{"Standard"}.
 #' @param n.nodes Number of nodes for the Gauss-Hermite quadrature or the
-#' Monte-carlo method. They can be chosen among 5, 7, 9, 12, 15, 20 and 32
+#' Monte-carlo method. They can be chosen among 5, 7, 9, 12, 15, 20, 32 and 100
 #' for the GH quadrature and any number for the Monte-carlo method. The default is 9.
 #' @param seed.MC Monte-carlo integration points selection (1=fixed, 0=random)
 #' @param LIMparam Convergence threshold of the Marquardt algorithm for the
@@ -634,7 +634,7 @@
 
   if(GH<=2){
     if(!missing(n.nodes) ){
-      if(!n.nodes%in%c(5,7,9,12,15,20,32,100)) stop("Number of points used in the numerical integration must be chosen from following: 5, 7, 9, 12, 15, 20, 32")
+      if(!n.nodes%in%c(5,7,9,12,15,20,32,100)) stop("Number of points used in the numerical integration must be chosen from following: 5, 7, 9, 12, 15, 20, 32, 100")
       if(n.nodes%in%c(5,7,9,12,15,20,32,100) && GH==2) warning("Using HRMSYM algorithm the number of points cannot be chosen")
     }else{
       n.nodes <- 9

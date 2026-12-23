@@ -9,6 +9,8 @@ o frailtyPenal(), jointRecCompet(), multivPenal(), longiPenal(), trivPenal()
 o jointSurroPenal() and jointSurroCopPenal() accept the same controls
   with int.method = 1. In jointSurroPenal(), int.method = 2 applies
   them only to the patient integral and keeps Monte Carlo at trial level.
+  With int.method = 4 the trial integral includes the Gaussian prior
+  and patient integration still uses Monte Carlo.
 o The new rules count terminal events per cluster in grouped joint fits
   and normalize the Gaussian prior in higher-dimensional marker fits.
   longiPenal() now initializes the 100-node Hermite rule.

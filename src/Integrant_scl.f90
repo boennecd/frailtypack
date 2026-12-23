@@ -39,7 +39,7 @@ subroutine integrate_trial(value, dim, n, ig, order, copula)
 end subroutine
 
 double precision function trial_density(x)
-    use var_surrogate, only: varcovinv, gamma_ui
+    use var_surrogate, only: varcovinv, gamma_ui, methodInt, nsim, theta2
     implicit none
     double precision, intent(in) :: x(trial_dimension)
     double precision :: u
@@ -53,7 +53,12 @@ double precision function trial_density(x)
     trial_density = -0.5d0*dot_product(x(1:2),matmul(varcovinv,x(1:2)))
     if (trial_dimension == 3) trial_density = trial_density - 0.5d0*u*u/gamma_ui
     do j=1,trial_size
-        trial_density = trial_density + patient_log_gh(x(1),x(2),u,j,surrogate_rule(1))
+        if (methodInt == 4) then
+            ! Keep the same patient draws at all trial nodes and mode evaluations.
+            trial_density = trial_density + log(Integrale_Individuel_MC(x(1),x(2),u,j,nsim,0d0,theta2))
+        else
+            trial_density = trial_density + patient_log_gh(x(1),x(2),u,j,surrogate_rule(1))
+        end if
     end do
 end function
 

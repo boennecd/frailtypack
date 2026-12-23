@@ -667,6 +667,8 @@
 #' chosen.
 #' @param adaptive Set to \code{TRUE} to centre the log-normal likelihood rule at each
 #' cluster's posterior mode and scale it with the local curvature.
+#' With \code{num.id}, adaptive and Genz-Keister fits count all terminal
+#' events in the cluster. The default retains the historical subject flag.
 #' @param genz.level Use \code{NULL} for Gauss-Hermite quadrature. Supply an
 #' integer from 2 to 16 for a Genz-Keister grid. The level replaces the
 #' Gauss-Hermite order for fitting. Signed weights can give a nonpositive

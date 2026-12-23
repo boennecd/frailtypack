@@ -228,7 +228,9 @@ If set to \code{2} a Gauss-Laguerre quadrature is used with 30 knots. Default is
 \item{adaptive}{Set to \code{TRUE} to update the posterior mode and
 curvature at each likelihood evaluation. Set \code{adaptatif = 0}.
 With \code{int.method = 1}, adapt both trial and patient rules.
-With \code{int.method = 2}, only the patient rule uses quadrature.}
+With \code{int.method = 2}, only the patient rule uses quadrature.
+With \code{int.method = 4}, only the trial rule uses quadrature.
+The new trial rule includes the Gaussian prior once for each trial.}
 
 \item{genz.level}{Supply an integer from 2 to 16 for a Genz-Keister
 grid. The default \code{NULL} uses Gauss-Hermite. The same methods

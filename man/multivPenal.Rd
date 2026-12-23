@@ -84,8 +84,8 @@ functions ("Piecewise-per", "Piecewise-equi")}
 \item{print.times}{a logical parameter to print iteration process. Default
 is TRUE.}
 
-\item{nb.gh}{Number of Gauss-Hermite nodes per frailty. Supply a positive
-integer to use a tensor product. For compatibility, the default fixed
+\item{nb.gh}{Number of Gauss-Hermite nodes per frailty. Supply an integer
+from 1 to 256 to use a tensor product. For compatibility, the default fixed
 fit with \code{nb.gh = NULL} retains the historical cumulative row sums.
 Use \code{nb.gh = 30} to sum each row once. Estimates can change.
 Adaptive Gauss-Hermite uses 30 nodes per frailty if omitted.}

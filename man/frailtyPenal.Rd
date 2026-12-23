@@ -184,7 +184,9 @@ An error is returned if more than one non-terminal event is observed for
 a subject. The default is \code{FALSE}.}
 
 \item{adaptive}{Set to \code{TRUE} to centre the log-normal likelihood rule at each
-cluster's posterior mode and scale it with the local curvature.}
+cluster's posterior mode and scale it with the local curvature.
+With \code{num.id}, adaptive and Genz-Keister fits count all terminal
+events in the cluster. The default retains the historical subject flag.}
 
 \item{genz.level}{Use \code{NULL} for Gauss-Hermite quadrature. Supply an
 integer from 2 to 16 for a Genz-Keister grid. The level replaces the

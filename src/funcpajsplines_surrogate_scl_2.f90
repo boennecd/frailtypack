@@ -998,6 +998,11 @@
                 resultatInt=0.d0
                 if(frailt_base==0) dimint=2 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
                 if(frailt_base==1) dimint=3 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
+                if (surrogate_gh) then
+                    call integrate_trial(integrale3(ig),dimint,nsujet_trial,ig,npoint,.false.)
+                    posind_i = posind_i + nsujeti(ig)
+                    cycle
+                end if
                 resultatInt=gauss_HermMultInd_Essai_MC(Integrale_Individuel_MC,gauss_HermMultA_surr_MC,npoint,dimint,&
                                                        nsujet_trial,ig)
                 posind_i=posind_i+nsujeti(ig)
@@ -1164,7 +1169,10 @@
         case(4) !quadrature essai et monte-carlo individuel
             do k=1,ntrials!ng
                 if(cpt(k).gt.0)then
-                    if(frailt_base==1) then
+                    if (surrogate_gh) then
+                        res = res + res2s(k) + res2_dcs(k) + integrale3(k) - log(2d0*pi) - 0.5d0*log(determinant)
+                        if (frailt_base == 1) res = res - 0.5d0*log(2d0*pi*gamma_ui)
+                    else if(frailt_base==1) then
                         if(sigma2.gt.(1.d-8)) then
                             !determinant=theta2**nsujeti(k) ! produit des elements de la diagonale
                             res= res + res2s(k) &
