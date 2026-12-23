@@ -902,7 +902,7 @@ jointSurroPenalSimul = function(maxit = 40, indicator.zeta = 1, indicator.alpha 
                   kappa0 = as.double(kappa0),
                   as.double(vect_kappa),
                   as.integer(logNormal),
-                  nsim_node = as.integer(nsim_node),
+                  nsim_node = as.integer(c(nsim_node, 0L, 0L)),
                   as.integer(Param_kendall_boot),
                   as.integer(true.init.val),
                   as.double(param_init),

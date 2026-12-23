@@ -6,6 +6,12 @@ o frailtyPenal(), jointRecCompet(), multivPenal(), longiPenal(), trivPenal()
   These options update the quadrature during fitting. Signed sparse grids
   can give a nonpositive integral. Check convergence and increase the level
   or use a tensor rule if needed.
+o jointSurroPenal() and jointSurroCopPenal() accept the same controls
+  with int.method = 1. In jointSurroPenal(), int.method = 2 applies
+  them only to the patient integral and keeps Monte Carlo at trial level.
+o The new rules count terminal events per cluster in grouped joint fits
+  and normalize the Gaussian prior in higher-dimensional marker fits.
+  longiPenal() now initializes the 100-node Hermite rule.
 o multivPenal() keeps its historical cumulative sum by default. Set nb.gh
   explicitly, for example to 30, to count each tensor row once.
 o Pseudo-adaptive longitudinal fits use each patient's Cholesky factor.

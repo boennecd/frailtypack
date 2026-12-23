@@ -100,3 +100,13 @@ test_that(desc = "adaptive shared fits agree with direct integration", code = {
     expect_lt(object = abs(x = fit$logLik - reference), expected = 1e-5)
   }
 })
+
+test_that(desc = "quadrature controls leave Monte Carlo and pseudo-adaptation separate", code = {
+  expect_error(object = jointSurroPenal(data = data.frame(), int.method = 0, adaptive = TRUE),
+               regexp = "supported quadrature")
+  expect_error(object = jointSurroCopPenal(data = data.frame(), int.method = 1,
+                                          adaptatif = 1, genz.level = 5L),
+               regexp = "adaptatif")
+  expect_output(object = print_gh_rule(x = list(adaptive = TRUE, genz.level = 5L)),
+                regexp = "Adaptive Genz-Keister quadrature at level 5")
+})

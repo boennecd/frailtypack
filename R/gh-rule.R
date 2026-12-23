@@ -15,3 +15,14 @@ gh_rule <- function(order, genz.level, adaptive) {
   }
   as.integer(x = c(order, genz.level, adaptive))
 }
+
+print_gh_rule <- function(x) {
+  mode <- if (isTRUE(x = x$adaptive)) "Adaptive" else "Fixed"
+  if (!is.null(x = x$genz.level)) {
+    cat("   ", mode, " Genz-Keister quadrature at level ", x$genz.level, "\n", sep = "")
+  } else {
+    order <- if (is.null(x = x$nb.gh)) x$n.nodes else x$nb.gh
+    cat("   ", mode, " Gauss-Hermite quadrature with ", order,
+        " nodes per dimension\n", sep = "")
+  }
+}

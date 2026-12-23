@@ -12,7 +12,7 @@ run <- function(order, adaptive = FALSE, level = NULL) {
     data = s, data.Longi = l, random = "1", id = "id",
     hazard = "Weibull", n.nodes = order, print.times = FALSE,
     adaptive = adaptive, genz.level = level, maxit = 100L)
-  stopifnot(fit$istop == 1L)
+  stopifnot(!is.null(x = fit), fit$istop == 1L)
   c(logLik = fit$logLik, fit$b)
 }
 

@@ -17,7 +17,7 @@ jointSurroPenal(data, maxit=50, indicator.zeta = 1,
    random.nb.sim = 0, seed = 0, init.kappa = NULL, ckappa = c(0,0),
    nb.decimal = 4, print.times = TRUE, print.iter=FALSE,mediation=FALSE,
    g.nknots=1,pte.times=NULL,pte.ntimes=NULL,pte.nmc=500,pte.boot=FALSE,
-   pte.nboot=2000,pte.boot.nmc=500,pte.integ.type=2)
+   pte.nboot=2000,pte.boot.nmc=500,pte.integ.type=2, adaptive = FALSE, genz.level = NULL)
 }
 \arguments{
 \item{data}{A \code{\link{data.frame}} containing at least seven variables entitled:
@@ -224,6 +224,15 @@ in the mediation analysis setting. Default is 500}
 \eqn{S} should be used in the computation of the function
 \eqn{PTE(t)}. If set to \code{1}, a simple trapezoidal rule is used with 300 integration points.
 If set to \code{2} a Gauss-Laguerre quadrature is used with 30 knots. Default is \code{2}.}
+
+\item{adaptive}{Set to \code{TRUE} to update the posterior mode and
+curvature at each likelihood evaluation. Set \code{adaptatif = 0}.
+With \code{int.method = 1}, adapt both trial and patient rules.
+With \code{int.method = 2}, only the patient rule uses quadrature.}
+
+\item{genz.level}{Supply an integer from 2 to 16 for a Genz-Keister
+grid. The default \code{NULL} uses Gauss-Hermite. The same methods
+as for \code{adaptive} apply. Check convergence with signed weights.}
 }
 \value{
 This function return an object of class jointSurroPenal or jointSurroMed in the mediation analysis setting with elements:

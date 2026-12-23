@@ -34,7 +34,7 @@ subroutine joint_longi(VectNsujet,ngnzag,k0,tt00,tt10,ic0,groupe0&
                            method_int,type_ma,matmc,matmc_frail,&
                            QMC1,QMC2,rt_nparams,rt_sizes
     !use Autres_fonctions, only:bgos, uniran
-    use donnees,only:QMC1000_1,QMC1000_2,QMC500_1,QMC500_2!,!QMC5000_1,QMC5000_2,
+    use donnees,only:x100,w100,QMC1000_1,QMC1000_2,QMC500_1,QMC500_2!,!QMC5000_1,QMC5000_2,
     ! add Monte-carlo
     !use ParametresPourParallelisation
     !AD:pour fortran
@@ -395,6 +395,7 @@ subroutine joint_longi(VectNsujet,ngnzag,k0,tt00,tt10,ic0,groupe0&
     allocate(etaydc(netadc),etayr(netar),b_lme(ng,nb1),invBi_cholDet(ng),invBi_chol(ng,nb_re))
     method_GH = GH(1)
     nodes_number = GH(2)
+    if (nodes_number == 100 .and. method_GH <= 1) call hermite100(x100, w100)
     gh_rule = GH(2:4)
     longi_quadlik = any(GH(3:4) /= 0)
     if(method_GH.eq.1) then
@@ -1978,6 +1979,9 @@ SUBROUTINE gauherJ23(ss,choix,nnodes)
             else if (nnodes.eq.32) then
                     xx1(1:nnodes) = x3(1:nnodes)
                     ww1(1:nnodes) = w3(1:nnodes)
+            else if (nnodes.eq.100) then
+                    xx1 = x100
+                    ww1 = w100
             end if
 
         ss=0.d0
@@ -2044,6 +2048,9 @@ SUBROUTINE gauherJ24(ss,choix,nnodes)
             else if (nnodes.eq.32) then
                     xx1(1:nnodes) = x3(1:nnodes)
                     ww1(1:nnodes) = w3(1:nnodes)
+            else if (nnodes.eq.100) then
+                    xx1 = x100
+                    ww1 = w100
             end if
 
         ss=0.d0
@@ -3196,7 +3203,17 @@ double precision function funcTP4J(frail4,frail3,frail2,frail)
                         + cdc(numpat)*(etaydc(1)*current_mean(1))
         end if
 
-        if (.not.longi_quadlik) funcTP4J = dexp(funcTP4J)
+        if (longi_quadlik) then
+            ! Normalize the four-dimensional Gaussian once. Retain the
+            ! historical constants for the original quadrature methods.
+            if (link == 1) then
+                funcTP4J = funcTP4J - 0.5d0*log(2.d0*pi)
+            else
+                funcTP4J = funcTP4J + 0.5d0*(nb1-1)*log(det)
+            end if
+        else
+            funcTP4J = dexp(funcTP4J)
+        end if
 
     !        deallocate(mu1)
         if(TwoPart.eq.1) deallocate(mu1B) ! add TwoPart
@@ -5287,7 +5304,12 @@ double precision function funcG(frail5,frail4,frail3,frail2,frail)
                     end if
                     end if
                     
-                if (.not.longi_quadlik) funcG = dexp(funcG)
+                if (longi_quadlik) then
+                    ! The determinant enters the prior with power -1/2.
+                    if (nb1 > 2 .and. link /= 1) funcG = funcG + 0.5d0*(nb1-1)*log(det)
+                else
+                    funcG = dexp(funcG)
+                end if
             !                open(2,file='/users/dr/debug.txt')  
             !       write(2,*)'positionVarT',positionVarT(:)
             !       write(2,*)'Bcv',Bcv

@@ -21,13 +21,18 @@ subroutine shared_log_gh(k, total, value)
 end subroutine
 
 subroutine joint_log_gh(k, value)
-    use comon, only: gh_rule, sig2, res1, res3, nig, cdc, aux1, alpha
+    use comon, only: gh_rule, sig2, res1, res3, nig, cdc, aux1, alpha, typeJoint
+    use comongroup, only: nigdc
     implicit none
     integer, intent(in) :: k
     double precision, intent(out) :: value
 
+    integer :: deaths
+    deaths = cdc(k)
+    ! In grouped fits a row of cdc describes one subject, not a cluster.
+    if (typeJoint == 0 .and. any(gh_rule(2:3) /= 0)) deaths = nigdc(k)
     call frailtygh([gh_rule,1], [sig2,0d0,0d0], [1d0,0d0, alpha,0d0, 0d0,0d0], &
-        [dble(nig(k)),dble(cdc(k)),0d0], [res1(k)-res3(k),aux1(k),0d0], value)
+        [dble(nig(k)),dble(deaths),0d0], [res1(k)-res3(k),aux1(k),0d0], value)
 end subroutine
 
 subroutine multiv_log_gh(k, value)

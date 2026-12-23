@@ -284,7 +284,7 @@
 #'    random.nb.sim = 0, seed = 0, init.kappa = NULL, ckappa = c(0,0),
 #'    nb.decimal = 4, print.times = TRUE, print.iter=FALSE,mediation=FALSE,
 #'    g.nknots=1,pte.times=NULL,pte.ntimes=NULL,pte.nmc=500,pte.boot=FALSE,
-#'    pte.nboot=2000,pte.boot.nmc=500,pte.integ.type=2)
+#'    pte.nboot=2000,pte.boot.nmc=500,pte.integ.type=2, adaptive = FALSE, genz.level = NULL)
 #'
 #' @param data A \code{\link{data.frame}} containing at least seven variables entitled:
 #'    \itemize{
@@ -331,6 +331,13 @@
 #' be chosen among 5, 7, 9, 12, 15, 20 and 32. The default is 32.
 #' @param nb.gh2 Number of nodes for the Gauss-Hermite quadrature used to re-estimate the model,
 #' in the event of non-convergence, defined as previously. The default is \code{20}.
+#' @param adaptive Set to \code{TRUE} to update the posterior mode and
+#' curvature at each likelihood evaluation. Set \code{adaptatif = 0}.
+#' With \code{int.method = 1}, adapt both trial and patient rules.
+#' With \code{int.method = 2}, only the patient rule uses quadrature.
+#' @param genz.level Supply an integer from 2 to 16 for a Genz-Keister
+#' grid. The default \code{NULL} uses Gauss-Hermite. The same methods
+#' as for \code{adaptive} apply. Check convergence with signed weights.
 #' @param adaptatif A binary, indicates whether the pseudo adaptive Gaussian-Hermite quadrature \code{(1)} or the classical
 #' Gaussian-Hermite quadrature \code{(0)} is used. The default is \code{0}.
 #' @param int.method A numeric, indicates the integration method: \code{0} for Monte carlo,
@@ -652,9 +659,12 @@ jointSurroPenal = function(data,maxit = 50, indicator.zeta = 1, indicator.alpha 
                               random.generator = 1, kappa.use = 4, random = 0, random.nb.sim = 0, seed = 0,
                               init.kappa = NULL, ckappa = c(0,0), nb.decimal = 4, print.times = TRUE,
                               print.iter = FALSE,mediation=FALSE,g.nknots=1,pte.times=NULL,pte.ntimes=NULL,
-                              pte.nmc=500,pte.boot=FALSE,pte.nboot=2000,pte.boot.nmc=500,pte.integ.type=2){
+                              pte.nmc=500,pte.boot=FALSE,pte.nboot=2000,pte.boot.nmc=500,pte.integ.type=2, adaptive = FALSE, genz.level = NULL){
 
   # The initial followup time. The default value is 0
+  rule <- gh_rule(order = nb.gh, genz.level = genz.level, adaptive = adaptive)
+  if (any(rule[2:3] != 0L) && (adaptatif != 0 || !int.method %in% c(1, 2)))
+    stop("Use a supported quadrature method and adaptatif = 0 with adaptive or genz.level.")
   data$initTime <- 0
   pfs <- 1 # pfs : used to specified if the time to progression should be censored by the death time (0) or not (1). The default is 1. In this case, death is included in the surrogate endpoint.
 
@@ -1285,7 +1295,7 @@ jointSurroPenal = function(data,maxit = 50, indicator.zeta = 1, indicator.alpha 
                   as.double(kappa0),
                   as.double(vect_kappa),
                   as.integer(logNormal),
-                  nsim_node = as.integer(nsim_node),
+                  nsim_node = as.integer(c(nsim_node, rule[2:3])),
                   as.integer(Param_kendall_boot),
                   as.integer(true.init.val),
                   as.double(param_init),
@@ -1511,6 +1521,8 @@ jointSurroPenal = function(data,maxit = 50, indicator.zeta = 1, indicator.alpha 
   result$data <- dataUse
   result$varcov.Sigma <- ans$Varcov
   result$parameter <- parameter
+  result$adaptive <- adaptive
+  result$genz.level <- genz.level
   result$type.joint <- type.joint
   if(mediation){
     result$mediation=result.mediation

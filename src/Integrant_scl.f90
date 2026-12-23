@@ -1,7 +1,62 @@
 module fonction_A_integrer
 ! ici je definis les fonctions a integrer (integrants)
 implicit none
+integer, save :: surrogate_rule(3), trial_id, trial_size, trial_dimension
+logical, save :: surrogate_gh = .false., trial_copula
+private :: trial_id, trial_size, trial_dimension, trial_copula
 contains
+
+! The existing trial likelihood adds the Gaussian normalizers outside
+! the integral. Undo the patient normalizer when using the shared kernel.
+double precision function patient_log_gh(vs, vt, u, j, order)
+    use var_surrogate, only: posind_i, theta2, const_res4, const_res5, delta, deltastar, alpha_ui
+    use comon, only: eta, ve
+    implicit none
+    integer, intent(in) :: j, order
+    double precision, intent(in) :: vs, vt, u
+    double precision :: a, b, events(3), risk(3), value
+    integer :: k
+    k = posind_i - 1 + j
+    a = u + vs*ve(k,1)
+    b = alpha_ui*u + vt*ve(k,1)
+    events = [dble(delta(k)),dble(deltastar(k)),0d0]
+    risk = [const_res4(k)*exp(a),const_res5(k)*exp(b),0d0]
+    call frailtygh([order,surrogate_rule(2:3),1], [theta2,0d0,0d0], [1d0,0d0,eta,0d0,0d0,0d0], events,risk,value)
+    patient_log_gh = value + a*events(1) + b*events(2) + 0.5d0*log(2d0*acos(-1d0)*theta2)
+end function
+
+subroutine integrate_trial(value, dim, n, ig, order, copula)
+    implicit none
+    integer, intent(in) :: dim, n, ig, order
+    logical, intent(in) :: copula
+    double precision, intent(out) :: value
+    trial_id = ig
+    trial_size = n
+    trial_dimension = dim
+    trial_copula = copula
+    surrogate_rule(1) = order
+    call longigh(surrogate_rule, dim, trial_density, value)
+end subroutine
+
+double precision function trial_density(x)
+    use var_surrogate, only: varcovinv, gamma_ui
+    implicit none
+    double precision, intent(in) :: x(trial_dimension)
+    double precision :: u
+    integer :: j
+    u = 0d0
+    if (trial_dimension == 3) u = x(3)
+    if (trial_copula) then
+        trial_density = Integrant_Copula(x(1),x(2),u,trial_id,trial_size)
+        return
+    end if
+    trial_density = -0.5d0*dot_product(x(1:2),matmul(varcovinv,x(1:2)))
+    if (trial_dimension == 3) trial_density = trial_density - 0.5d0*u*u/gamma_ui
+    do j=1,trial_size
+        trial_density = trial_density + patient_log_gh(x(1),x(2),u,j,surrogate_rule(1))
+    end do
+end function
+
     
 !==================================================================
 !=====================functions a integrer surrogacy===============
@@ -43,6 +98,7 @@ contains
     logfbar_Sij = 0.d0
     logfbar_Tij = 0.d0
     integrant = 1.d0
+    if (surrogate_gh) integrant = 0d0
     do j = 1, nsujet_trial
         ! Expression in the log-vraisamblance
         f_Sij = res2s_sujet(posind_i-1+j) * dexp(ui + vsi*dble(ve(posind_i-1+j,1))) &
@@ -98,7 +154,11 @@ contains
                        **dble(deltastar(posind_i-1+j))
         
         tempon = integrant
-        integrant = integrant * contri_indiv
+        if (surrogate_gh) then
+            integrant = integrant + log(contri_indiv)
+        else
+            integrant = integrant * contri_indiv
+        end if
         
         if(adaptative .and. integrant==0) then
             ! call intpr("posind_i-1+j ", -1, posind_i-1+j, 1)
@@ -213,7 +273,12 @@ contains
         m=MATMUL(m3,TRANSPOSE(m1))
         f_V = 1.d0/(2.d0 * pi *  dsqrt(2.d0 * pi * gamma_ui * determinant)) * &
         dexp(- 1.d0/2.d0 * m(1,1) - 1.d0/2.d0 * ui**2.d0 / gamma_ui)
-        Integrant_Copula = integrant * f_V
+        if (surrogate_gh) then
+            Integrant_Copula = integrant - log(2d0*pi) - 0.5d0*(log(determinant) + m(1,1))
+            if (trial_dimension == 3) Integrant_Copula = Integrant_Copula - 0.5d0*(log(2d0*pi*gamma_ui) + ui*ui/gamma_ui)
+        else
+            Integrant_Copula = integrant * f_V
+        end if
         deallocate(m,m1,m3)
     endif
     
@@ -549,6 +614,10 @@ contains
     !double precision, dimension(2)::b_i      ! pour les 2 parametres des effets aleatoires a predire niveau essai
     !double precision, dimension(2,2)::v_i    ! pour les 2 parametres des effets aleatoires a predire niveau essai
     !double precision, allocatable, dimension(:,:)::H_hessOut,HIH,HIHOut,IH,invBi_chol
+    if (surrogate_gh) then
+        Integrale_Individuel = exp(patient_log_gh(vsi,vti,ui,j,npoint1))
+        return
+    end if
     Integrale_Individuel = 0.d0 
     if(adaptative .and. switch_adaptative==1) then ! on effectue le changement de variable 
         xx=ui_chap(posind_i-1+j,1)+dsqrt(2.d0)*xx1*invBi_chol_Individuel(posind_i-1+j)            

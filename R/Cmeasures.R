@@ -168,6 +168,7 @@ Cmeasures <- function(fitc, ties=1, marginal=0, cindex=0, Nboot=0, tau=0, data.v
 	
 	if (!missing(data.val)){ # validation externe sur data.val
 		m <- fitc$call
+		m$adaptive <- m$genz.level <- m$nb.gh <- m$nb.gl <- NULL
 		m2 <- match.call()
 		m$formula.terminalEvent <- m$n.knots <- m$recurrentAG <- m$cross.validation <- m$kappa <- m$maxit <- m$hazard <- m$nb.int <- m$RandDist <- m$betaorder <- m$betaknots <- m$init.B <- m$LIMparam <- m$LIMlogl <- m$LIMderiv <- m$print.times <- m$init.Theta <- m$init.Alpha <- m$Alpha <- m$... <- NULL
 		

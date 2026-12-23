@@ -143,3 +143,19 @@ extern "C" void F77_NAME(longigh)(const int *rule, const int *dim,
         // Keep exceptions inside C++.
     }
 }
+
+// The Standard and Pseudo-adaptive longitudinal routines take physical
+// Hermite nodes and weights with exp(-x^2) divided out.
+extern "C" void F77_NAME(hermite100)(double *nodes, double *weights) {
+    try {
+        const auto rule = quadLik::gaussian::hermite_rule(100);
+        for (int j = 0; j < 100; ++j) {
+            nodes[j] = rule.nodes[j]*std::sqrt(0.5);
+            weights[j] = rule.weights[j]*std::sqrt(arma::datum::pi)*
+                std::exp(nodes[j]*nodes[j]);
+        }
+    } catch (...) {
+        std::fill_n(nodes, 100, 0.);
+        std::fill_n(weights, 100, std::numeric_limits<double>::quiet_NaN());
+    }
+}
