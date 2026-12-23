@@ -1,5 +1,7 @@
 // The longitudinal models already evaluate a log density in physical
 // coordinates. Keep their censoring, link and marker calculations in Fortran.
+// Handle failed decompositions via their return status in prepare().
+#define ARMA_WARN_LEVEL 0
 #define ARMA_DONT_USE_WRAPPER
 #include <quadLik/gaussian/hermite.h>
 #include <quadLik/gaussian/genz-keister-cache.h>
