@@ -483,7 +483,11 @@
       cat("\n")
     }
     cat("\n")
-    cat("      Gaussian quadrature method: ",x$methodGH,"with",x$n.nodes, "nodes",sep=" ", "\n")
+    if (isTRUE(x = x$adaptive) || !is.null(x = x$genz.level)) {
+      print_gh_rule(x = x)
+    } else {
+      cat("      Gaussian quadrature method: ",x$methodGH,"with",x$n.nodes, "nodes",sep=" ", "\n")
+    }
   }else{
     if (!is.null(coef)){
       

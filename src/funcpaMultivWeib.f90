@@ -202,7 +202,7 @@
     do ig=1,ng
         auxig=ig
 !        choix = 3
-        call gausshermiteBIS2011(int,30)!!!!! garder 30!!!!
+        call multiv_log_gh(ig, int)
 !        call gaulagJ(int,choix)
         integrale3(ig) = int !moins bon
     end do
@@ -211,8 +211,7 @@
     res = 0.d0
 
     do k=1,ng
-        res = res + res2(k)+res2meta(k)+res2dc(k)+dlog(integrale3(k))-dlog((2.d0)*pi*sqrt(theta*eta* &
-             (1.d0-((2.d0*dexp(alpha)/(dexp(alpha)+1.d0))-1.d0)**2)))
+        res = res + res2(k)+res2meta(k)+res2dc(k)+integrale3(k)
     end do
 
 

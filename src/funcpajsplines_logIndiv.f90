@@ -288,7 +288,7 @@
 !**************INTEGRALES ****************************
         auxig = index
         choix = 3
-        call gauherJ(int,choix,nb_gh)
+        call joint_log_gh(auxig, int)
         integrale3 = int
 !************* FIN INTEGRALES **************************
 
@@ -300,8 +300,7 @@
         res= res + wtsvec(index)*(res2(index) &
 !--     pour le deces:
          + res2dc  &
-        - dlog(dsqrt(sig2))-dlog(2.d0*pi)/2.d0  &
-        + dlog(integrale3))
+        + integrale3)
             !else
 !*************************************************************************
 !     developpement de taylor d ordre 3

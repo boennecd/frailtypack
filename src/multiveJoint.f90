@@ -33,7 +33,7 @@
     IMPLICIT NONE  
     
     integer,dimension(3),intent(in)::nobsEvent,nbvar,noVarEvent,nbIntervEvent,mtEvent,mt1Event
-    integer,dimension(2),intent(in)::maxIteration
+    integer,dimension(5),intent(in)::maxIteration
     integer,dimension(3),intent(out)::cptEvent
     integer,dimension(5),intent(out)::critCV
     integer::maxit0,maxit00,mt11,mt12,mt13,nsujetmeta0,nva30,ag0,initialize
@@ -169,6 +169,7 @@
     noVar3=noVarEvent(3)
     maxit0=maxIteration(1)
     maxit00=maxIteration(2)
+    gh_rule=maxIteration(3:5)
 
     nbintervR0=nbIntervEvent(1)
     nbintervDC0=nbIntervEvent(2)
@@ -253,7 +254,7 @@
         xTOuts,lamTOuts,xSuTs,suTOuts,typeof0,equidistant0,nbintervR0,mt1, &    
         ni,cpts,ier,k0s,ddls,istop,shapeweibs,scaleweibs,100,zis,Resmartingales,martingaleCoxs,&
         frailtypreds,frailtyvars,frailtysds,linearpreds,times,0,tt10,0, &
-        timedepMul,nbinnerknots0Mul,qorder0Mul,filtretps0Mul,BetaTpsMatMul,EPS,20)
+        timedepMul,nbinnerknots0Mul,qorder0Mul,filtretps0Mul,BetaTpsMatMul,EPS,[20,0,0])
 
 
         deallocate(filtretps0Mul)
@@ -310,7 +311,7 @@
         xTOuts,lamTOuts,xSuTs,suTOuts,typeof0,equidistant0,nbintervM0,mt3, &    
         ni,cpts,ier,k0s,ddls,istop,shapeweibs,scaleweibs,100,zis,Resmartingales,martingaleCoxs,&
         frailtypreds,frailtyvars,frailtysds,linearpreds,times,0,tt10,0, &
-        timedepMul,nbinnerknots0Mul,qorder0Mul,filtretps0Mul,BetaTpsMatMul,EPS,20)
+        timedepMul,nbinnerknots0Mul,qorder0Mul,filtretps0Mul,BetaTpsMatMul,EPS,[20,0,0])
 
         deallocate(filtretps0Mul)
         deallocate(H_hess0,HIH0,zis,str00)
@@ -365,7 +366,7 @@
         xTOuts,lamTOuts,xSuTs,suTOuts,typeof0,equidistant0,nbintervDC0,mt2, &    
         ni,cpts,ier,k0s,ddls,istop,shapeweibs,scaleweibs,mt12,zis,Resmartingales,martingaleCoxs,&
         frailtypreds,frailtyvars,frailtysds,linearpreds,times,0,tt10,0, &
-        timedepMul,nbinnerknots0Mul,qorder0Mul,filtretps0Mul,BetaTpsMatMul,EPS,20)
+        timedepMul,nbinnerknots0Mul,qorder0Mul,filtretps0Mul,BetaTpsMatMul,EPS,[20,0,0])
 
         deallocate(filtretps0Mul)
         deallocate(H_hess0,HIH0,zis,str00)

@@ -648,6 +648,10 @@
                     deallocate(mu,vc)
 
                     posind_i=posind_i+nsujeti(ig)
+                    if (surrogate_gh) then
+                        integrale3(ig) = resultatInt(1)
+                        cycle
+                    end if
                     if(resultatInt(1).eq.0.d0) then
                         integrale3(ig)=0.1d-300
                     else
@@ -826,6 +830,11 @@
                 resultatInt=0.d0
                 if(frailt_base==0) dimint=2 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
                 if(frailt_base==1) dimint=3 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
+                if (surrogate_gh) then
+                    call integrate_trial(integrale3(ig),dimint,nsujet_trial,npoint,.false.)
+                    posind_i = posind_i + nsujeti(ig)
+                    cycle
+                end if
                 resultatInt=gauss_HermMultInd_Essai(Integrale_Individuel,gauss_HermMultA_surr,npoint,dimint,nsujet_trial,ig)
 
                 posind_i=posind_i+nsujeti(ig)
@@ -993,6 +1002,11 @@
                 resultatInt=0.d0
                 if(frailt_base==0) dimint=2 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
                 if(frailt_base==1) dimint=3 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
+                if (surrogate_gh) then
+                    call integrate_trial(integrale3(ig),dimint,nsujet_trial,npoint,.false.)
+                    posind_i = posind_i + nsujeti(ig)
+                    cycle
+                end if
                 resultatInt=gauss_HermMultInd_Essai_MC(Integrale_Individuel_MC,gauss_HermMultA_surr_MC,npoint,dimint,&
                                                        nsujet_trial,ig)
                 posind_i=posind_i+nsujeti(ig)
@@ -1060,23 +1074,8 @@
                 do k=1,ntrials!ng
                     if(cpt(k).gt.0)then
                         !!print*,"nsujeti(k)=",k,nsujeti(k)
-                        if(sigma2.gt.(1.d-8)) then
-                            res= res + res2s(k)-(1.d0/2.d0)*nsujeti(k)*dlog(2.d0*pi*theta2) &
-                            + res2_dcs(k)&
-                            !+ integrale3(k)
-                            + dlog(integrale3(k))
-                            !print*,'here in funcpa line 1028, res=====',res
-                        else
-                            res= res + res2s(k)-(1.d0/2.d0)*nsujeti(k)*dlog(2.d0*pi*theta2) &
-                            + res2_dcs(k)&
-                            !+ integrale3(k)
-                            + dlog(integrale3(k))
-                            !print*,'here in funcpa line 1033, res=====',res
-                            !print*,'sigma2====',sigma2
-                            !print*,"res2s(k)=======",res2s(k)
-                            !print*,"nsujeti(k)=====",nsujeti(k)
-                            !print*,"integrale3(k)=====",integrale3(k)
-                        endif
+                        if (.not.surrogate_gh) integrale3(k) = log(integrale3(k))
+                        res = res + res2s(k) - 0.5d0*nsujeti(k)*log(2.d0*pi*theta2) + res2_dcs(k) + integrale3(k)
                         !print*,"jointindbis res=",res,res2s(k),res2_dcs(k)
                         if ((res.ne.res).or.(abs(res).ge. 1.d30)) then
                             funcpajsplines_surrogate=-1.d9
@@ -1112,7 +1111,11 @@
         case(1) !quadrature
             do k=1,ntrials!ng
                 if(cpt(k).gt.0)then
-                    if(frailt_base==1) then
+                    if (surrogate_gh) then
+                        res = res + res2s(k) + res2_dcs(k) + integrale3(k) - &
+                            0.5d0*(nsujeti(k)*log(2d0*pi*theta2) + 2d0*log(2d0*pi) + log(determinant))
+                        if (frailt_base == 1) res = res - 0.5d0*log(2d0*pi*gamma_ui)
+                    else if(frailt_base==1) then
                         if(sigma2.gt.(1.d-8)) then
                             !determinant=theta2**nsujeti(k) ! produit des elements de la diagonale
                             res= res + res2s(k) &
@@ -1155,7 +1158,10 @@
         case(4) !quadrature essai et monte-carlo individuel
             do k=1,ntrials!ng
                 if(cpt(k).gt.0)then
-                    if(frailt_base==1) then
+                    if (surrogate_gh) then
+                        res = res + res2s(k) + res2_dcs(k) + integrale3(k) - log(2d0*pi) - 0.5d0*log(determinant)
+                        if (frailt_base == 1) res = res - 0.5d0*log(2d0*pi*gamma_ui)
+                    else if(frailt_base==1) then
                         if(sigma2.gt.(1.d-8)) then
                             !determinant=theta2**nsujeti(k) ! produit des elements de la diagonale
                             res= res + res2s(k) &

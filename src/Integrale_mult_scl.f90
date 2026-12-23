@@ -1139,6 +1139,7 @@ double precision function MC_Copula_Essai(func,ndim,nsujet_trial,i)
     
       ! calcul de l'integral au niveau essai par Monte-carlo et par quadrature au niveau individuel
  double precision function MC_Gauss_MultInd_Essai(func,func2,ndim,nsujet_trial,i,npoint)
+    use fonction_A_integrer, only: surrogate_gh, mc_trial_log_gh
     ! dans cette fonction on fait une quadrature adaptative ou non pour les deux effets aleatoire vsi et vti
     ! func: fonction a integrer au niveau individuel
     ! mu1= moyenne du frailty
@@ -1271,6 +1272,11 @@ double precision function MC_Copula_Essai(func,ndim,nsujet_trial,i)
     end do
     
     !prediction des effects aleatoires a posteori au niveau individuel en cas de quadrature pseudo-adaptative
+    if (surrogate_gh) then
+        MC_Gauss_MultInd_Essai = mc_trial_log_gh(fraili,ndim,nsujet_trial,npoint)
+        return
+    end if
+
     if(adaptative .and. control_adaptative==1) then ! on effectue le changement de variable
         nmax_2=0
         kk=1

@@ -332,7 +332,11 @@
           cat("   Number of nodes for the Gauss-Laguerre quadrature: ", x$nb.gl, "\n")
         }
       } else {
-        cat("   Number of nodes for the Gauss-Hermite quadrature: ", x$nb.gh, "\n")
+        if (isTRUE(x = x$adaptive) || !is.null(x = x$genz.level)) {
+          print_gh_rule(x = x)
+        } else {
+          cat("   Number of nodes for the Gauss-Hermite quadrature: ", x$nb.gh, "\n")
+        }
       }
 
       if ((x$typeof == 1) & (x$indic.nb.intR == 1)) {
@@ -423,7 +427,11 @@
             cat("   Number of nodes for the Gauss-Laguerre quadrature: ", x$nb.gl, "\n")
           }
         } else {
-          cat("   Number of nodes for the Gauss-Hermite quadrature: ", x$nb.gh, "\n")
+          if (isTRUE(x = x$adaptive) || !is.null(x = x$genz.level)) {
+            print_gh_rule(x = x)
+          } else {
+            cat("   Number of nodes for the Gauss-Hermite quadrature: ", x$nb.gh, "\n")
+          }
         }
       }
     }
@@ -968,7 +976,11 @@
           cat("   Number of nodes for the Gauss-Laguerre quadrature:",x$nb.gl,"\n")
         }
       } else {
-        cat("   Number of nodes for the Gauss-Hermite quadrature:", x$nb.gh, "\n")
+        if (isTRUE(x = x$adaptive) || !is.null(x = x$genz.level)) {
+          print_gh_rule(x = x)
+        } else {
+          cat("   Number of nodes for the Gauss-Hermite quadrature:", x$nb.gh, "\n")
+        }
       }
 
       if ((x$typeof == 1) & (x$indic.nb.intR == 1)) {
@@ -1059,7 +1071,11 @@
         if (x$logNormal == 0) {
           cat("   Number of nodes for the Gauss-Laguerre quadrature: ", x$nb.gl, "\n")
         } else {
-          cat("   Number of nodes for the Gauss-Hermite quadrature: ", x$nb.gh, "\n")
+          if (isTRUE(x = x$adaptive) || !is.null(x = x$genz.level)) {
+            print_gh_rule(x = x)
+          } else {
+            cat("   Number of nodes for the Gauss-Hermite quadrature: ", x$nb.gh, "\n")
+          }
         }
       }
     }

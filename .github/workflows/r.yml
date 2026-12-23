@@ -33,7 +33,9 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: |
+            any::rcmdcheck
+            github::boennecd/quadLik/quadLik@130e430a765044ddc76037c5e80141e91977aafb
           needs: check
           
       - uses: r-lib/actions/check-r-package@v2

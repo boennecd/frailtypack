@@ -1,7 +1,143 @@
 module fonction_A_integrer
 ! ici je definis les fonctions a integrer (integrants)
 implicit none
+integer, save :: surrogate_rule(3), trial_size, trial_dimension
+logical, save :: surrogate_gh = .false., trial_copula
+private :: trial_size, trial_dimension, trial_copula
 contains
+
+! The existing trial likelihood adds the Gaussian normalizers outside
+! the integral. Undo the patient normalizer when using the shared kernel.
+double precision function patient_log_gh(vs, vt, u, j, order)
+    use var_surrogate, only: posind_i, theta2, const_res4, const_res5, delta, deltastar, alpha_ui
+    use comon, only: eta, ve
+    implicit none
+    integer, intent(in) :: j, order
+    double precision, intent(in) :: vs, vt, u
+    double precision :: a, b, events(3), risk(3), value
+    integer :: k
+    k = posind_i - 1 + j
+    a = u + vs*ve(k,1)
+    b = vt*ve(k,1)
+    if (u /= 0d0) b = b + alpha_ui*u
+    events = [dble(delta(k)),dble(deltastar(k)),0d0]
+    risk = [const_res4(k)*exp(a),const_res5(k)*exp(b),0d0]
+    call frailtygh([order,surrogate_rule(2:3),1], [theta2,0d0,0d0], [1d0,0d0,eta,0d0,0d0,0d0], events,risk,value)
+    patient_log_gh = value + a*events(1) + b*events(2) + 0.5d0*log(2d0*acos(-1d0)*theta2)
+end function
+
+! Method 2 keeps the original simulated trial effects. Accumulate the
+! patient contributions on the log scale before averaging across draws.
+double precision function mc_trial_log_gh(draws, dim, n, order)
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+    implicit none
+    integer, intent(in) :: dim, n, order
+    double precision, intent(in) :: draws(:,:)
+    double precision :: u, value, peak, logs(size(draws,1))
+    integer :: i, j
+    u = 0d0
+    do i=1,size(draws,1)
+        if (dim == 3) u = draws(i,3)
+        logs(i) = 0d0
+        do j=1,n
+            value = patient_log_gh(draws(i,1),draws(i,2),u,j,order)
+            if (.not.ieee_is_finite(value)) then
+                mc_trial_log_gh = value
+                return
+            end if
+            logs(i) = logs(i) + value
+        end do
+    end do
+    peak = maxval(logs)
+    mc_trial_log_gh = peak + log(sum(exp(logs - peak))/size(logs))
+end function
+
+subroutine integrate_trial(value, dim, n, order, copula)
+    implicit none
+    integer, intent(in) :: dim, n, order
+    logical, intent(in) :: copula
+    double precision, intent(out) :: value
+    trial_size = n
+    trial_dimension = dim
+    trial_copula = copula
+    surrogate_rule(1) = order
+    call longigh(surrogate_rule, dim, trial_density, value)
+end subroutine
+
+! Evaluate the same survival copula and its event derivatives in logs.
+! Taking the log of a product of derivatives loses whole trials in the tails.
+double precision function copula_log_gh(vs, vt, u, k)
+    use comon, only: ve
+    use var_surrogate, only: const_res4, const_res5, res2s_sujet, res2_dcs_sujet, &
+        delta, deltastar, alpha_ui, copula_function, theta_copule
+    implicit none
+    integer, intent(in) :: k
+    double precision, intent(in) :: vs, vt, u
+    double precision :: s, t, a, b, m, theta, logc, ds, dt, cross, q, power
+    s = u + vs*ve(k,1)
+    t = vt*ve(k,1)
+    if (u /= 0d0) t = t + alpha_ui*u
+    a = const_res4(k)*exp(s)
+    b = const_res5(k)*exp(t)
+    m = max(a,b)
+    theta = theta_copule
+    if (copula_function == 1) then
+        ! Clayton. Subtract the largest exponent before summation.
+        if (theta*m < 1d-7) then
+            logc = -(a+b) + theta*a*b
+        else
+            logc = -m - log(exp(theta*(a-m)) + exp(theta*(b-m)) - exp(-theta*m))/theta
+        end if
+        ds = theta*(a+logc)
+        dt = theta*(b+logc)
+        cross = log(1d0+theta)
+    else
+        ! Gumbel. q is the L^(1+theta) norm of the cumulative hazards.
+        power = theta+1d0
+        logc = 0d0
+        ds = 0d0
+        dt = 0d0
+        cross = 0d0
+        if (m > 0d0) then
+            q = m*((a/m)**power + (b/m)**power)**(1d0/power)
+            logc = -q
+            if (theta > 0d0 .and. delta(k) == 1) ds = theta*log(a/q)
+            if (theta > 0d0 .and. deltastar(k) == 1) dt = theta*log(b/q)
+            cross = log(1d0+theta/q)
+        end if
+    end if
+    copula_log_gh = logc
+    if (delta(k) == 1) copula_log_gh = copula_log_gh + log(res2s_sujet(k)) + s + ds
+    if (deltastar(k) == 1) copula_log_gh = copula_log_gh + log(res2_dcs_sujet(k)) + t + dt
+    if (delta(k)*deltastar(k) == 1) copula_log_gh = copula_log_gh + cross
+end function
+
+double precision function trial_density(x)
+    use var_surrogate, only: varcovinv, gamma_ui, methodInt, nsim, theta2, determinant, pi, posind_i
+    implicit none
+    double precision, intent(in) :: x(trial_dimension)
+    double precision :: u
+    integer :: j
+    u = 0d0
+    if (trial_dimension == 3) u = x(3)
+    trial_density = -0.5d0*dot_product(x(1:2),matmul(varcovinv,x(1:2)))
+    if (trial_dimension == 3) trial_density = trial_density - 0.5d0*u*u/gamma_ui
+    if (trial_copula) then
+        trial_density = trial_density - log(2d0*pi) - 0.5d0*log(determinant)
+        if (trial_dimension == 3) trial_density = trial_density - 0.5d0*log(2d0*pi*gamma_ui)
+    end if
+    do j=1,trial_size
+        if (trial_copula) then
+            trial_density = trial_density + copula_log_gh(x(1),x(2),u,posind_i-1+j)
+        else if (methodInt == 4) then
+            ! Keep the same patient draws at all trial nodes and mode evaluations.
+            trial_density = trial_density + log(Integrale_Individuel_MC(x(1),x(2),u,j,nsim,0d0,sqrt(theta2)))
+        else
+            trial_density = trial_density + patient_log_gh(x(1),x(2),u,j,surrogate_rule(1))
+        end if
+    end do
+end function
+
     
 !==================================================================
 !=====================functions a integrer surrogacy===============

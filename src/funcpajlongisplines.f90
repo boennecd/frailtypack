@@ -679,7 +679,9 @@ end if
             allocate(mu1(1,1))
         end if
 
-                if(typeJoint.eq.2.and.nb1.eq.1) then
+                if (longi_quadlik) then
+                    call integrate_marker(int)
+                else if(typeJoint.eq.2.and.nb1.eq.1) then
                     call gauherJ21(int,choix,nodes_number)
                 else if(typeJoint.eq.2.and.nb1.eq.2) then
                     call gauherJ22(int,choix,nodes_number)
@@ -701,6 +703,7 @@ end if
                 call  hrmsym(nea, nf2,genz(1),genz(2),vraistot_splines, epsabs, &
                     epsrel, restar, result, abserr2, neval, ifail, work)
                 integrale4(ig) =result(1)
+                if (longi_quadlik) integrale4(ig) = log(result(1))
     else if(method_GH.eq.3) then ! Monte-carlo   
         mu_mc=0.d0
         vcjm=0.d0
@@ -840,6 +843,7 @@ if(nmescur.eq.(-1)) then ! this is for the case where we have no repeated measur
         it_rec = it_rec + nmescur
     
             integrale4(ig) =result(1)
+                if (longi_quadlik) integrale4(ig) = log(result(1))
         !    integrale4(ig) =int
     
     
@@ -900,7 +904,9 @@ if(nmescur.eq.(-1)) then ! this is for the case where we have no repeated measur
     
             end if
     
-            if (integrale4(k).le.0.d0) then
+            if (longi_quadlik) then
+                res = res + res2(k) + res2dc(k) - 0.5d0*log(2.d0*pi*sigmae)*nmes_o(k) + integrale4(k)
+            else if (integrale4(k).le.0.d0) then
     
                         res= res +res2(k) &
                             + res2dc(k)-0.5d0*dlog(2.d0*pi)*nmes_o(k) -0.5d0*dlog(sigmae)*nmes_o(k)  &

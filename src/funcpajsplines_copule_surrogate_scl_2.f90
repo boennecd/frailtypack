@@ -581,6 +581,11 @@
                 resultatInt=0.d0
                 if(frailt_base==0) dimint=2 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
                 if(frailt_base==1) dimint=3 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
+                if (surrogate_gh) then
+                    call integrate_trial(integrale3(ig),dimint,nsujet_trial,npoint,.true.)
+                    posind_i = posind_i + nsujeti(ig)
+                    cycle
+                end if
                 resultatInt=gauss_Herm_copula_Int(Integrant_Copula,npoint,dimint,nsujet_trial,ig)
                 posind_i=posind_i+nsujeti(ig)
                 if(resultatInt(1).eq.0.d0) then
@@ -831,8 +836,12 @@
                 funcpajsplines_copule_surrogate=-1.d9
                 goto 123
             end if 
-        case(1) ! estimation par monte carlo
-            res = sum(dlog(integrale3))
+        case(1) ! quadrature
+            if (surrogate_gh) then
+                res = sum(integrale3)
+            else
+                res = sum(dlog(integrale3))
+            end if
             if ((res.ne.res).or.(abs(res).ge. 1.d30)) then
                 funcpajsplines_copule_surrogate=-1.d9
                 goto 123

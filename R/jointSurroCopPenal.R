@@ -271,7 +271,8 @@
 #'    betas.init = 0.5, betat.init = 0.5, scale = 1,
 #'    random.generator = 1, kappa.use = 4, random = 0,
 #'    random.nb.sim = 0, seed = 0, init.kappa = NULL, ckappa = c(0,0),
-#'    typecopula = 1, nb.decimal = 4, print.times = TRUE, print.iter = FALSE)
+#'    typecopula = 1, nb.decimal = 4, print.times = TRUE, print.iter = FALSE,
+#'    adaptive = FALSE, genz.level = NULL)
 #'
 #' @param data A \code{\link{data.frame}} containing at least seven variables entitled:
 #'    \itemize{
@@ -315,6 +316,12 @@
 #' allowed good results in simulation studies
 #' @param nb.gh2 Number of nodes for the Gauss-Hermite quadrature used to re-estimate the model,
 #' in the event of non-convergence, defined as previously. The default is \code{32}.
+#' @param adaptive Set to \code{TRUE} to update the posterior mode and
+#' curvature at each likelihood evaluation. Set \code{adaptatif = 0}.
+#' Use with \code{int.method = 1}.
+#' @param genz.level Supply an integer from 2 to 16 for a Genz-Keister
+#' grid. The default \code{NULL} uses Gauss-Hermite. The same methods
+#' as for \code{adaptive} apply. Check convergence with signed weights.
 #' @param adaptatif A binary, indicates whether the pseudo adaptive Gaussian-Hermite quadrature \code{(1)} or the classical
 #' Gaussian-Hermite quadrature \code{(0)} is used. The default is \code{0}.
 #' @param int.method A numeric, indicates the integration method: \code{0} for Monte carlo,
@@ -516,11 +523,14 @@ jointSurroCopPenal = function(data, maxit = 40, indicator.alpha = 1, frail.base 
                       alpha.init = 1, betas.init = 0.5, betat.init = 0.5, scale = 1,
                       random.generator = 1, kappa.use = 4, random = 0, random.nb.sim = 0, seed = 0,
                       init.kappa = NULL, ckappa = c(0,0), typecopula = 1, nb.decimal = 4,
-                      print.times = TRUE, print.iter = FALSE
-                      ){
+                      print.times = TRUE, print.iter = FALSE,
+                      adaptive = FALSE, genz.level = NULL){
 
  # The initial followup time. The default value is 0
   # some initializations jointSurroPenal()
+  rule <- gh_rule(order = 1L, genz.level = genz.level, adaptive = adaptive)
+  if (any(rule[2:3] != 0L) && (adaptatif != 0 || !int.method %in% 1))
+    stop("Use a supported quadrature method and adaptatif = 0 with adaptive or genz.level.")
   data$initTime <- 0
   indicator.zeta <- 0
   nb.MC.kendall <- 10000
@@ -1052,7 +1062,7 @@ jointSurroCopPenal = function(data, maxit = 40, indicator.alpha = 1, frail.base 
                   kappa0 = as.double(kappa0),
                   as.double(vect_kappa),
                   as.integer(logNormal),
-                  nsim_node = as.integer(nsim_node),
+                  nsim_node = as.integer(c(nsim_node, rule[2:3])),
                   as.integer(Param_kendall_boot),
                   as.integer(true.init.val),
                   as.double(param_init),
@@ -1182,6 +1192,8 @@ jointSurroCopPenal = function(data, maxit = 40, indicator.alpha = 1, frail.base 
   result$data <- dataUse
   result$varcov.Sigma <- ans$Varcov
   result$parameter <- parameter
+  result$adaptive <- adaptive
+  result$genz.level <- genz.level
   result$type.joint <- type.joint
   #result$dataTkendall <- ans$fichier_kendall
   #result$dataR2boot <- ans$fichier_R2

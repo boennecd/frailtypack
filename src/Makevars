@@ -7,7 +7,7 @@ $(SHLIB): $(OBJECTS)
 # pour Fortran 90/95: see Writing R Extensions (Version 3.5.0 Patched (2018-06-18)), page 24
 #PKG_FFLAGS = $(SHLIB_OPENMP_FFLAGS) # denis
 PKG_FCFLAGS = $(SHLIB_OPENMP_FFLAGS) # scl pour OpenMP
-PKG_LIBS = $(SHLIB_OPENMP_CFLAGS)
+PKG_LIBS = $(SHLIB_OPENMP_CXXFLAGS) $(LAPACK_LIBS) $(BLAS_LIBS) $(FLIBS)
 #PKG_FCFLAGS = $(SHLIB_OPENMP_FCFLAGS) # openmp falg /windows
 
 # Setup dependencies for parallel make
@@ -137,9 +137,12 @@ funcpajsplines_surrogate_scl_2.o: Aparameters.o Integrant_scl.o Integrale_mult_s
 funcpajsplines_copule_surrogate_scl_2.o: Aparameters.o Integrant_scl.o Integrale_mult_scl.o autres_fonctions.o aaOptim_New_scl2.o
 Pour_Adaptative.o: Aparameters.o Integrant_scl.o Integrale_mult_scl.o
 joint_surrogate.o: Aparameters.o aaOptim_SCL_0.o Adonnees.o
-jointSurrogate.o: Aparameters.o autres_fonctions.o natural_effects.o
+jointSurrogate.o: Aparameters.o autres_fonctions.o natural_effects.o Integrant_scl.o
 surrosim.o: Aparameters.o autres_fonctions.o
 jointsurrokendall.o: Integrant_scl.o
 
 
 funcpajsplinesIndiv.o: Aparameters.o
+
+frailty_gh.o: Aparameters.o AparamMultive.o
+marker_gh.o: Aparameters.o

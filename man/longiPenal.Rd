@@ -14,7 +14,7 @@ longiPenal(formula, formula.LongitudinalData, data, data.Longi,
  method.GH = "Standard",seed.MC = 1, n.nodes, LIMparam = 1e-3,
  LIMlogl = 1e-3, LIMderiv = 1e-3, print.times = TRUE, med.nmc = 500,
  pte.times = NULL, pte.ntimes = NULL, pte.nmc = 500,
- pte.boot = FALSE, pte.nboot = 2000)
+ pte.boot = FALSE, pte.nboot = 2000, adaptive = FALSE, genz.level = NULL)
 }
 \arguments{
 \item{formula}{a formula object, with the response on the left of a
@@ -145,7 +145,7 @@ Details). The default is \code{"Standard"}.}
 \item{seed.MC}{Monte-carlo integration points selection (1=fixed, 0=random)}
 
 \item{n.nodes}{Number of nodes for the Gauss-Hermite quadrature or the
-Monte-carlo method. They can be chosen among 5, 7, 9, 12, 15, 20 and 32
+Monte-carlo method. They can be chosen among 5, 7, 9, 12, 15, 20, 32 and 100
 for the GH quadrature and any number for the Monte-carlo method. The default is 9.}
 
 \item{LIMparam}{Convergence threshold of the Marquardt algorithm for the
@@ -185,6 +185,15 @@ function \eqn{PTE(t)} in the mediation analysis setting. Default is FALSE.}
 
 \item{pte.nboot}{For mediation analysis, an integer indicating how many bootstrapped replicates of PTE(t) needs
 to be computed to derive confidence bands for PTE(t). Should be less than 10000. Default is 2000.}
+
+\item{adaptive}{With \code{method.GH = "Standard"}, set this to \code{TRUE}
+to centre the rule at each patient's posterior mode. The fit estimates
+curvature from the joint log density at each parameter vector.}
+
+\item{genz.level}{With \code{method.GH = "Standard"}, supply a level
+from 2 to 16 for a Genz-Keister grid. The default \code{NULL} uses
+Gauss-Hermite quadrature. Signed weights can give a nonpositive integral.
+Check convergence and compare estimates with adaptive Gauss-Hermite.}
 }
 \value{
 The following components are included in a 'longiPenal' object for each

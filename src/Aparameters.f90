@@ -236,7 +236,8 @@
         integer::methodGH
         integer,save :: method_GH,nodes_number,initGH
         integer :: res_ind,it,n_wezly
-        integer :: nb_gh,nb_gl
+        integer :: nb_gh,nb_gl,gh_rule(3)
+        logical, save :: longi_quadlik = .false.
         !add current-level association - interaction with time
         integer,save :: numInter, numInterB
         integer,dimension(:),allocatable,save::positionVarT

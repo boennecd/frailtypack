@@ -208,7 +208,7 @@
     cat("Number of terminal events of type 2 = ", x$nevts[3])
     cat("\n")
     cat("Number of iterations: ", x$ni,"\n")
-    cat("Number of nodes for the Gauss-Herminte quadrature:",length(x$ghNodes))
+    print_gh_rule(x = x, order = length(x = x$ghNodes))
     if(x$controls[3] == 0){ 
       cat("\n")
       cat("Number of knots used: ",x$controls[8], "\n")

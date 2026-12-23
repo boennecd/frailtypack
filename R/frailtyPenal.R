@@ -600,7 +600,7 @@
 #' "Splines", nb.int, RandDist = "Gamma", nb.gh, nb.gl, betaknots = 1, betaorder = 3,
 #' initialize = TRUE, init.B, init.Theta, init.Alpha, Alpha, init.hazard.weib, init.Ksi,
 #' Ksi, init.Eta, LIMparam = 1e-3, LIMlogl = 1e-3, LIMderiv = 1e-3, print.times =
-#' TRUE, biv_surv = FALSE)
+#' TRUE, biv_surv = FALSE, adaptive = FALSE, genz.level = NULL)
 #' @param formula a formula object, with the response on the left of a
 #' \eqn{\sim} operator, and the terms on the right. The response must be a
 #' survival object as returned by the 'Surv' function like in survival package.
@@ -665,6 +665,14 @@
 #' implemented for nested model. If \code{jointGeneral = TRUE} or if a joint
 #' nested frailty model is fitted, the log-normal distribution cannot be
 #' chosen.
+#' @param adaptive Set to \code{TRUE} to centre the log-normal likelihood rule at each
+#' cluster's posterior mode and scale it with the local curvature.
+#' With \code{num.id}, adaptive and Genz-Keister fits count all terminal
+#' events in the cluster. The default retains the historical subject flag.
+#' @param genz.level Use \code{NULL} for Gauss-Hermite quadrature. Supply an
+#' integer from 2 to 16 for a Genz-Keister grid. The level replaces the
+#' Gauss-Hermite order for fitting. Signed weights can give a nonpositive
+#' likelihood. Check convergence and compare estimates at a higher order.
 #' @param nb.gh Number of nodes for the Gaussian-Hermite quadrature.
 #' It can be chosen among 5, 7, 9, 12, 15, 20, 32 and 50. The default is 20 if hazard = "Splines", 32 otherwise.
 #' @param nb.gl Number of nodes for the Gaussian-Laguerre quadrature.
@@ -1194,7 +1202,7 @@
   # !> ajout biv_surv 12/2026 Hélène
   function(formula, formula.terminalEvent, data, recurrentAG = FALSE, cross.validation = FALSE, jointGeneral, n.knots, kappa, maxit = 300,
            hazard = "Splines", nb.int, RandDist = "Gamma", nb.gh, nb.gl, betaknots = 1, betaorder = 3, initialize = TRUE, init.B, init.Theta, init.Alpha, Alpha, init.hazard.weib, init.Ksi, Ksi, init.Eta,
-           LIMparam = 1e-3, LIMlogl = 1e-3, LIMderiv = 1e-3, print.times = TRUE, biv_surv = FALSE) {
+           LIMparam = 1e-3, LIMlogl = 1e-3, LIMderiv = 1e-3, print.times = TRUE, biv_surv = FALSE, adaptive = FALSE, genz.level = NULL) {
     # Ajout de la fonction minmin issue de print.survfit, permettant de calculer la mediane
     minmin <- function(y, x) {
       tolerance <- .Machine$double.eps^.5 # same as used in all.equal()
@@ -1240,7 +1248,7 @@
     # ad 15/02/12 :add Audrey
     m2 <- match.call()
     #!> biv_surv 12/2026 Hélène
-    m2$formula <- m2$formula.terminalEvent <- m2$recurrentAG <- m2$biv_surv <- m2$cross.validation <- m2$n.knots <- m2$kappa <- m2$maxit <- m2$hazard <- m2$nb.int <- m2$RandDist <- m2$betaorder <- m2$betaknots <- m2$init.B <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$init.hazard.weib <- m2$init.Theta <- m2$init.Alpha <- m2$Alpha <- m2$init.Ksi <- m2$Ksi <- m2$init.Eta <- m2$Eta <- m2$initialize <- m2$nb.gh <- m2$nb.gl <- m2$... <- NULL
+    m2$formula <- m2$formula.terminalEvent <- m2$recurrentAG <- m2$biv_surv <- m2$cross.validation <- m2$n.knots <- m2$kappa <- m2$maxit <- m2$hazard <- m2$nb.int <- m2$RandDist <- m2$betaorder <- m2$betaknots <- m2$init.B <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$init.hazard.weib <- m2$init.Theta <- m2$init.Alpha <- m2$Alpha <- m2$init.Ksi <- m2$Ksi <- m2$init.Eta <- m2$Eta <- m2$initialize <- m2$adaptive <- m2$genz.level <- m2$nb.gh <- m2$nb.gl <- m2$... <- NULL
     Names.data <- m2$data
 
     #### Betaknots et betaorder ####
@@ -1362,6 +1370,11 @@
     }
     if (!(nb.gh %in% c(5, 7, 9, 12, 15, 20, 32, 50))) stop("nb.gh must be chosen among 5,7,9,12,15,20,32 and 50")
     
+    rule <- gh_rule(order = nb.gh,
+                    genz.level = genz.level, adaptive = adaptive)
+    if (RandDist != "LogN" && (adaptive || !is.null(x = genz.level)))
+      stop("Quadrature controls require RandDist = 'LogN'.")
+
     #!> modification biv_surv : pas de Gauss-Laguerre 12/2026 Hélène
     if (biv_surv  && RandDist == "Gamma" && !missing(nb.gl)) {
       stop(
@@ -1422,7 +1435,7 @@
     m <- match.call(expand.dots = FALSE) # recupere l'instruction de l'utilisateur
     
     #!> ajout biv_surv 12/2026 Hélène
-    m$formula.terminalEvent <- m$n.knots <- m$recurrentAG <- m$biv_surv <- m$cross.validation <- m$jointGeneral <- m$kappa <- m$maxit <- m$hazard <- m$nb.int <- m$RandDist <- m$betaorder <- m$betaknots <- m$init.B <- m$LIMparam <- m$LIMlogl <- m$LIMderiv <- m$print.times <- m$init.hazard.weib <- m$init.Theta <- m$init.Alpha <- m$Alpha <- m$init.Ksi <- m$Ksi <- m$init.Eta <- m$Eta <- m$initialize <- m$nb.gh <- m$nb.gl <- m$... <- NULL
+    m$formula.terminalEvent <- m$n.knots <- m$recurrentAG <- m$biv_surv <- m$cross.validation <- m$jointGeneral <- m$kappa <- m$maxit <- m$hazard <- m$nb.int <- m$RandDist <- m$betaorder <- m$betaknots <- m$init.B <- m$LIMparam <- m$LIMlogl <- m$LIMderiv <- m$print.times <- m$init.hazard.weib <- m$init.Theta <- m$init.Alpha <- m$Alpha <- m$init.Ksi <- m$Ksi <- m$init.Eta <- m$Eta <- m$initialize <- m$adaptive <- m$genz.level <- m$nb.gh <- m$nb.gl <- m$... <- NULL
     special <- c("strata", "cluster", "subcluster", "terminal", "num.id", "timedep", "wts") # wts for weights (ncc design) ncc - nested case-control
 
     Terms <- if (missing(data)) {
@@ -2132,7 +2145,7 @@
         as.integer(filtretps),
         BetaTpsMat = as.double(matrix(0, nrow = 101, ncol = 1 + 4 * nvartimedep)),
         EPS = as.double(c(LIMparam, LIMlogl, LIMderiv)),
-        nbgh = as.integer(nb.gh)
+        nbgh = rule
       ) # ,
       # PACKAGE = "frailtypack") # 58 arguments
       # AD:
@@ -2524,9 +2537,9 @@
       m2 <- match.call(expand.dots = FALSE)
       ## AD: modified 20 06 2011, for no covariates on terminal event part
       if (missing(formula.terminalEvent)) {
-        m2$n.knots <- m2$recurrentAG <- m2$biv_surv <- m2$cross.validation <- m2$kappa <- m2$maxit <- m2$hazard <- m2$nb.int <- m2$RandDist <- m2$betaorder <- m2$betaknots <- m2$init.B <- m2$init.hazard.weib <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$init.Theta <- m2$init.Alpha <- m2$Alpha <- m2$init.Ksi <- m2$Ksi <- m2$init.Eta <- m2$Eta <- m2$initialize <- m2$nb.gh <- m2$nb.gl <- m2$... <- NULL #!> ajout biv_surv 12/2026 Hélène
+        m2$n.knots <- m2$recurrentAG <- m2$biv_surv <- m2$cross.validation <- m2$kappa <- m2$maxit <- m2$hazard <- m2$nb.int <- m2$RandDist <- m2$betaorder <- m2$betaknots <- m2$init.B <- m2$init.hazard.weib <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$init.Theta <- m2$init.Alpha <- m2$Alpha <- m2$init.Ksi <- m2$Ksi <- m2$init.Eta <- m2$Eta <- m2$initialize <- m2$adaptive <- m2$genz.level <- m2$nb.gh <- m2$nb.gl <- m2$... <- NULL #!> ajout biv_surv 12/2026 Hélène
       } else {
-        m2$formula.terminalEvent <- m2$n.knots <- m2$recurrentAG <- m2$biv_surv <- m2$cross.validation <- m2$jointGeneral <- m2$kappa <- m2$maxit <- m2$hazard <- m2$nb.int <- m2$RandDist <- m2$betaorder <- m2$betaknots <- m2$init.B <- m2$init.hazard.weib <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$init.Theta <- m2$init.Alpha <- m2$Alpha <- m2$init.Ksi <- m2$Ksi <- m2$init.Eta <- m2$Eta <- m2$initialize <- m2$nb.gh <- m2$nb.gl <- m2$... <- NULL #!> ajout biv_surv 12/2026 Hélène
+        m2$formula.terminalEvent <- m2$n.knots <- m2$recurrentAG <- m2$biv_surv <- m2$cross.validation <- m2$jointGeneral <- m2$kappa <- m2$maxit <- m2$hazard <- m2$nb.int <- m2$RandDist <- m2$betaorder <- m2$betaknots <- m2$init.B <- m2$init.hazard.weib <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$init.Theta <- m2$init.Alpha <- m2$Alpha <- m2$init.Ksi <- m2$Ksi <- m2$init.Eta <- m2$Eta <- m2$initialize <- m2$adaptive <- m2$genz.level <- m2$nb.gh <- m2$nb.gl <- m2$... <- NULL #!> ajout biv_surv 12/2026 Hélène
       }
 
       m2$formula <- Terms2
@@ -3076,7 +3089,7 @@
         BetaTpsMat = as.double(matrix(0, nrow = 101, ncol = 1 + 4 * nvartimedep)),
         BetaTpsMatDc = as.double(matrix(0, nrow = 101, ncol = 1 + 4 * nvartimedep2)),
         EPS = as.double(c(LIMparam, LIMlogl, LIMderiv)),
-        nbgauss = as.integer(c(nb.gh, nb.gl))
+        nbgauss = as.integer(c(nb.gh, nb.gl, rule[2:3]))
       ) # ,
       # PACKAGE = "frailtypack") # 65 arguments
 
@@ -4150,7 +4163,7 @@
         BetaTpsMat = as.double(matrix(0, nrow = 101, ncol = 1 + 4 * nvartimedep)),
         BetaTpsMatDc = as.double(matrix(0, nrow = 101, ncol = 1 + 4 * nvartimedep2)),
         EPS = as.double(c(LIMparam, LIMlogl, LIMderiv)),
-        nbgauss = as.integer(c(nb.gh, nb.gl))
+        nbgauss = as.integer(c(nb.gh, nb.gl, rule[2:3]))
       ) # ,
       # PACKAGE = "frailtypack") #65 arguments
 
@@ -4440,6 +4453,11 @@
       # ===================================================
     }
 
+    if (RandDist == "LogN") {
+      fit$adaptive <- adaptive
+      fit$genz.level <- genz.level
+      fit$nb.gh <- nb.gh
+    }
     if (print.times) {
       cost <- proc.time() - ptm
       cat("The program took", round(cost[3], 2), "seconds \n")

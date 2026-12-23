@@ -11,7 +11,7 @@ formula.KD, dose, time.biomarker, data, data.Longi, random, id, link =
 FALSE, n.knots, kappa, maxit = 300, hazard = "Splines", init.B, init.Random,
 init.Eta, init.Alpha, init.Biomarker, method.GH = "Standard", init.GH =
 FALSE, n.nodes, LIMparam = 1e-3, LIMlogl = 1e-3, LIMderiv = 1e-3,
-print.times = TRUE)
+print.times = TRUE, adaptive = FALSE, genz.level = NULL)
 }
 \arguments{
 \item{formula}{a formula object, with the response on the left of a
@@ -148,6 +148,15 @@ gradient (see Details), \eqn{10^{-3}} by default.}
 
 \item{print.times}{a logical parameter to print iteration process. Default
 is TRUE.}
+
+\item{adaptive}{With \code{method.GH = "Standard"}, set this to \code{TRUE}
+to centre the rule at each patient's posterior mode. The fit estimates
+curvature from the joint log density at each parameter vector.}
+
+\item{genz.level}{With \code{method.GH = "Standard"}, supply a level
+from 2 to 16 for a Genz-Keister grid. The default \code{NULL} uses
+Gauss-Hermite quadrature. Signed weights can give a nonpositive integral.
+Check convergence and compare estimates with adaptive Gauss-Hermite.}
 }
 \value{
 The following components are included in a 'trivPenalNL' object for each

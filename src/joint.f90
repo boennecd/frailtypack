@@ -130,7 +130,7 @@
     
     integer::ngtemp
     integer,intent(in)::logNormal0
-    integer,dimension(2),intent(in)::nbgauss
+    integer,dimension(4),intent(in)::nbgauss
 
     integer,dimension(3),intent(in)::paratps
     integer,dimension(nva10+nva20),intent(in)::filtretps0
@@ -169,6 +169,7 @@
     !vaxdc = 0.d0
     !vax = 0.d0
     
+    gh_rule = [nbgauss(1), nbgauss(3:4)]
     nb_gh = nbgauss(1)
     nb_gl = nbgauss(2)
     timedep = paratps(1)
@@ -3248,89 +3249,6 @@ end if
     end function func5J
 
 !=============================================================
-! gauss hermite
-! func est l integrant, ss le resultat de l integrale sur -infty , +infty
-
-    SUBROUTINE gauherJ(ss,choix,nnodes)
-
-    use tailles
-    use donnees
-    !use comon,only:typeof!,auxig
-
-    Implicit none
-
-    double precision,intent(out)::ss
-    integer,intent(in)::choix,nnodes
-
-    double precision::auxfunca,func6J
-    external::func6J
-    integer::j
-
-    double precision,dimension(nnodes):: xx,ww
-    
-    if(nnodes.eq.5) then
-      xx(1:nnodes) = x5(1:nnodes)
-      ww(1:nnodes) = w5(1:nnodes)
-    else if (nnodes.eq.7) then
-      xx(1:nnodes) = x7(1:nnodes)
-      ww(1:nnodes) = w7(1:nnodes)
-    else if (nnodes.eq.9) then
-      xx(1:nnodes) = x9(1:nnodes)
-      ww(1:nnodes) = w9(1:nnodes)
-    else if (nnodes.eq.12) then
-      xx(1:nnodes) = x12(1:nnodes)
-      ww(1:nnodes) = w12(1:nnodes)
-    else if (nnodes.eq.15) then
-      xx(1:nnodes) = x15(1:nnodes)
-      ww(1:nnodes) = w15(1:nnodes)
-    else if (nnodes.eq.20) then
-      xx(1:nnodes) = x2(1:nnodes)
-      ww(1:nnodes) = w2(1:nnodes)
-    else if (nnodes.eq.32) then
-      xx(1:nnodes) = x3(1:nnodes)
-      ww(1:nnodes) = w3(1:nnodes)
-    else if (nnodes.eq.50) then
-      xx(1:nnodes) = x50GH(1:nnodes)
-      ww(1:nnodes) = w50GH(1:nnodes)
-    end if
-    
-    ss=0.d0
-    do j=1,nnodes
-      if (choix.eq.3) then
-        auxfunca=func6J(xx(j))
-        ss=ss+ww(j)*auxfunca
-      endif
-    enddo
-    
-    return
-
-    END SUBROUTINE gauherJ
-
-!=====================================================================
-
-    double precision function func6J(frail)
-
-    use tailles
-    use comon,only:auxig,alpha,sig2,res1,res3,aux1,nig,cdc
-
-    IMPLICIT NONE
-
-    double precision,intent(in)::frail
-
-    func6J = frail*(nig(auxig)+alpha*cdc(auxig))- &
-    dexp(frail)*(res1(auxig)-res3(auxig))- &
-    dexp(alpha*frail)*aux1(auxig)- &
-    (frail**2.d0)/(2.d0*sig2)
-
-    func6J = dexp(func6J)
-
-    return
-
-    end function func6J
-
-
-
-
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 ! 20 points / sur (0,+infty)

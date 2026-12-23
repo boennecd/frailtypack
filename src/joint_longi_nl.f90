@@ -49,7 +49,7 @@
         integer,dimension(nsujety0),intent(in) :: groupey0
         integer,dimension(ng0),intent(in)::icdc0
         double precision,dimension(2),intent(in) :: cag0,box_cox0
-         integer,dimension(3),intent(in):: GH
+         integer,dimension(5),intent(in):: GH
          double precision,dimension(ng0,nb0+1+effet0+nb0+effet0 +((nb0+effet0)*(nb0+effet0-1))/2),intent(out)::b_pred0
         double precision,dimension(nnodes_all0,(nb0+effet0)),intent(in):: nodes0,weights0 
     !    integer::typeJoint0
@@ -141,6 +141,8 @@
     nnodes_all = nnodes_all0 !GH(2)**(nb0+effet0)
     
     which_random = which_random0
+    gh_rule = [GH(2), GH(4:5)]
+    longi_quadlik = any(GH(4:5) /= 0)
    !     ResLongi_marg0 = 0.d0
     !        ResLongi_chol0 = 0.d0
      !       ResLongi_cond0 = 0.d0
@@ -1713,6 +1715,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ1_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -1749,7 +1752,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -1835,6 +1841,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -1856,6 +1866,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ2_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -1892,7 +1903,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -1979,6 +1993,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -1998,6 +2016,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ3_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -2034,7 +2053,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -2121,6 +2143,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -2140,6 +2166,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ4_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -2177,7 +2204,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -2264,6 +2294,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -2285,6 +2319,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ5_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -2321,7 +2356,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -2408,6 +2446,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -2427,6 +2469,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ6_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -2463,7 +2506,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -2550,6 +2596,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -2569,6 +2619,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ7_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -2605,7 +2656,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -2692,6 +2746,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -2712,6 +2770,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ8_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -2748,7 +2807,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -2835,6 +2897,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -2855,6 +2921,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ9_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -2891,7 +2958,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -2978,6 +3048,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -2998,6 +3072,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ10_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -3034,7 +3109,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -3121,6 +3199,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -3141,6 +3223,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ11_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -3177,7 +3260,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -3264,6 +3350,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -3284,6 +3374,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ12_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -3321,7 +3412,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -3408,6 +3502,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -3428,6 +3526,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ13_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -3465,7 +3564,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -3552,6 +3654,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -3572,6 +3678,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ14_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -3609,7 +3716,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -3696,6 +3806,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 
@@ -3716,6 +3830,7 @@
     ! gauss hermite
     ! func est l integrant, ss le resultat de l integrale sur -infty , +infty
     SUBROUTINE gauherJ15_nl(ss,aux,res)
+        use comon, only: longi_quadlik
     
     use optim
         use tailles
@@ -3752,7 +3867,10 @@
            i = numpat
              matb_chol = 0.d0
         
-        if(methodGH.eq.1) then
+        if (methodGH.eq.0) then
+            Xea22 = nodes(n,:)*sqrt(2.d0)
+            Xea2(:,1) = Xea22
+        else if(methodGH.eq.1) then
          do k=1,nb1
             do j=1,k
                  matb_chol(k,j) = invBi_chol(i,j+k*(k-1)/2)
@@ -3839,6 +3957,10 @@
     
     
 
+        if (longi_quadlik) then
+            ss = func10J
+            return
+        end if
         func10J = dexp(func10J)
    
 

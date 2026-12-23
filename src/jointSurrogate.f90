@@ -12,6 +12,7 @@ subroutine jointsurrogate(nsujet1,ng,ntrials1,maxiter,nst,nparamfrail,indice_a_e
     ! programme principal permettant le traitement des donnees et l'appel du joint_surogate pour l'estimation des parametres
 
     use sortie
+    use fonction_A_integrer, only: surrogate_rule, surrogate_gh
     use Autres_fonctions
     use double_precision
     use var_surrogate, only: graine,aleatoire,nbre_sim,nbre_itter_PGH,nb_procs,random_generator,&
@@ -31,7 +32,7 @@ subroutine jointsurrogate(nsujet1,ng,ntrials1,maxiter,nst,nparamfrail,indice_a_e
 
     ! =====Parametres prises en entree de la subroutine=====
     integer, dimension(3),intent(in)::nbrevar
-    integer,dimension(13), intent(inout)::nsim_node
+    integer,dimension(15), intent(inout)::nsim_node
     integer,intent(in)::nsujet1,ng,ntrials1,nst,maxiter,nparamfrail,n_sim1,logNormal,vrai_val_init,random_generator0,sujet_equi,&
                         affiche_itter
     integer::sujet_equi2
@@ -257,6 +258,8 @@ subroutine jointsurrogate(nsujet1,ng,ntrials1,maxiter,nst,nparamfrail,indice_a_e
     !*********fin declaration des variables et debut du programme principale**************
     !=====================================================================================
 
+    surrogate_rule = [nsim_node(2), nsim_node(14:15)]
+    surrogate_gh = any(surrogate_rule(2:3) /= 0)
     copula_function = nsim_node(12) ! the copula function, can be 1 for clayton or 2 for Gumbel-Hougaard
     type_joint_estim = nsim_node(8) ! type of estimated model
     ! affectation de certains parametres

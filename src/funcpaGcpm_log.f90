@@ -27,7 +27,7 @@
     double precision::res
     double precision,dimension(np)::bh
     double precision,dimension(ngmax)::res2,res1dc,res2dc &
-    ,res3dc,integrale1,integrale2,integrale3
+    ,res3dc,integrale3
     double precision::int
     double precision,parameter::pi=3.141592653589793d0
 
@@ -72,8 +72,6 @@
     res2dc = 0.d0
     res3dc = 0.d0
     cpt = 0
-    integrale1 = 0.d0
-    integrale2 = 0.d0
     integrale3 = 0.d0
     aux1 = 0.d0
     aux2 = 0.d0
@@ -200,37 +198,10 @@
         end do
 
 !**************INTEGRALES ****************************
-        do ig=1,ng
-            auxig = ig
-            choix = 1
-            call gauherS(int,choix,nb_gh)
-            integrale1(ig) = int
-            ! res5 peut etre grand donc exp(-exp(frail)*res5)=0
-            if (integrale1(ig).eq.0) then
-                integrale1(ig) = 1.d-300
-            endif
-            if (AG.eq.1) then
-                choix = 3
-                call gauherS(int,choix,nb_gh)
-                integrale3(ig) = int
-            endif
-            if (indictronq.eq.1) then
-                choix = 2
-                call gauherS(int,choix,nb_gh)
-                integrale2(ig) = int
-            endif
-        end do
-!************* FIN INTEGRALES ************************
-
         res = 0.d0
         do k=1,ng
-            if(AG.EQ.1)then
-                res = res+res2(k)-dlog(dsqrt(sig2))-dlog(2.d0*pi)/2.d0+ &
-                dlog(integrale3(k))
-            else
-                res = res+res2(k)+dlog(integrale1(k)) &
-                -dlog(integrale2(k))
-            endif
+            call shared_log_gh(k, res1(k), int)
+            res = res + res2(k) + int
             if ((res.ne.res).or.(abs(res).ge. 1.d30)) then
                      funcpaGcpm_log=-1.d9
                      goto 123
@@ -376,11 +347,8 @@
         do ig=1,ng
             auxig = ig
             choix = 3
-            call gauherJ(int,choix,nb_gh)
+            call joint_log_gh(ig, int)
             integrale3(ig) = int
-            if (integrale3(ig).eq.0.d0) then
-                integrale3(ig) = 1d-300
-            endif
         end do
 !************* FIN INTEGRALES **************************
 
@@ -391,8 +359,7 @@
                 res= res + res2(k) &
 !--      pour le deces:
                 + res2dc(k)  &
-                - dlog(dsqrt(sig2))-dlog(2.d0*pi)/2.d0  &
-                + dlog(integrale3(k))
+                + integrale3(k)
 
                 if ((res.ne.res).or.(abs(res).ge. 1.d30)) then
                     !print*,"here",res,res2(k),res2dc(k),dlog(integrale3(k)),integrale3(k)

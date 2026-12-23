@@ -13,7 +13,8 @@ jointSurroCopPenal(data, maxit = 40, indicator.alpha = 1,
    betas.init = 0.5, betat.init = 0.5, scale = 1,
    random.generator = 1, kappa.use = 4, random = 0,
    random.nb.sim = 0, seed = 0, init.kappa = NULL, ckappa = c(0,0),
-   typecopula = 1, nb.decimal = 4, print.times = TRUE, print.iter = FALSE)
+   typecopula = 1, nb.decimal = 4, print.times = TRUE, print.iter = FALSE,
+   adaptive = FALSE, genz.level = NULL)
 }
 \arguments{
 \item{data}{A \code{\link{data.frame}} containing at least seven variables entitled:
@@ -170,6 +171,14 @@ is TRUE.}
 
 \item{print.iter}{a logical parameter to print iteration process. Default
 is FALSE.}
+
+\item{adaptive}{Set to \code{TRUE} to update the posterior mode and
+curvature at each likelihood evaluation. Set \code{adaptatif = 0}.
+Use with \code{int.method = 1}.}
+
+\item{genz.level}{Supply an integer from 2 to 16 for a Genz-Keister
+grid. The default \code{NULL} uses Gauss-Hermite. The same methods
+as for \code{adaptive} apply. Check convergence with signed weights.}
 }
 \value{
 This function return an object of class jointSurroPenal with elements :

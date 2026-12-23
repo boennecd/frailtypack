@@ -217,7 +217,7 @@
     do ig=1,ng
         auxig = ig
         choix = 3
-        call gauherJ(int,choix,nb_gh)
+        call joint_log_gh(auxig, int)
         integrale3(ig) = int
     end do
 !************* FIN INTEGRALES **************************
@@ -230,8 +230,7 @@
                 res= res + res2(k) &
 !--      pour le deces:
                 + res2dc(k)  &
-                - dlog(dsqrt(sig2))-dlog(2.d0*pi)/2.d0  &
-                + dlog(integrale3(k))
+                + integrale3(k)
             !else
 !*************************************************************************
 !     developpement de taylor d ordre 3
