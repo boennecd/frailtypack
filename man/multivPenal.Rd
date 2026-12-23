@@ -12,7 +12,7 @@ terminal event.}
 \usage{
 multivPenal(formula, formula.Event2, formula.terminalEvent, data, initialize
 = TRUE, recurrentAG = FALSE, n.knots, kappa, maxit = 350, hazard =
-"Splines", nb.int, print.times = TRUE)
+"Splines", nb.int, print.times = TRUE, nb.gh = NULL, adaptive = FALSE, genz.level = NULL)
 }
 \arguments{
 \item{formula}{a formula object, with the response for the first recurrent
@@ -83,6 +83,20 @@ functions ("Piecewise-per", "Piecewise-equi")}
 
 \item{print.times}{a logical parameter to print iteration process. Default
 is TRUE.}
+
+\item{nb.gh}{Number of Gauss-Hermite nodes per frailty. Supply a positive
+integer to use a tensor product. For compatibility, the default fixed
+fit with \code{nb.gh = NULL} retains the historical cumulative row sums.
+Use \code{nb.gh = 30} to sum each row once. Estimates can change.
+Adaptive Gauss-Hermite uses 30 nodes per frailty if omitted.}
+
+\item{adaptive}{Set to \code{TRUE} to centre the likelihood rule at each
+cluster's posterior mode and scale it with the local curvature.}
+
+\item{genz.level}{Use \code{NULL} for Gauss-Hermite quadrature. Supply an
+integer from 2 to 16 for a Genz-Keister grid. The level replaces the
+Gauss-Hermite order for fitting. Signed weights can give a nonpositive
+likelihood. Check convergence and compare estimates at a higher order.}
 }
 \value{
 Parameters estimates of a multivariate joint frailty model, more

@@ -452,38 +452,7 @@
     
            
                 
-          select case(which_random)
-        case(1)
-            call gauherJ1_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(2)
-            call gauherJ2_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(3)
-            call gauherJ3_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(4)
-            call gauherJ4_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(5)
-            call gauherJ5_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(6)
-            call gauherJ6_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(7)
-            call gauherJ7_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(8)
-            call gauherJ8_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(9)
-            call gauherJ9_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(10)
-            call gauherJ10_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(11)
-            call gauherJ11_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(12)
-            call gauherJ12_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(13)
-            call gauherJ13_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(14)
-            call gauherJ14_nl(int,aux1(ig),res1(ig)-res3(ig))
-        case(15)
-            call gauherJ15_nl(int,aux1(ig),res1(ig)-res3(ig))        
-    end select    
+            call integrate_nonlinear_marker(int,aux1(ig),res1(ig)-res3(ig))
                 
                 integrale4(ig) =int !result(1) !
         
@@ -508,7 +477,9 @@
     !     vraisemblnce
     !*************************************************************************
 
-            if (integrale4(ig).le.0.d0) then
+            if (longi_quadlik) then
+                res = res + res2(ig) + res2dc(ig) - 0.5d0*log(2.d0*pi*sigmae)*nmes_o(ig) + integrale4(ig)
+            else if (integrale4(ig).le.0.d0) then
     
                         res= res +res2(ig) &
                             + res2dc(ig)-0.5d0*dlog(2.d0*pi)*nmes_o(ig) -0.5d0*dlog(sigmae)*nmes_o(ig)  &

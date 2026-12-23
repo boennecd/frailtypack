@@ -26,7 +26,6 @@
     double precision,dimension(nst)::k0 !en plus
     double precision,dimension(ndatemax,nst)::dutT
     double precision,dimension(0:ndatemax,nst)::utT
-    double precision,dimension(ngmax)::integrale1,integrale2,integrale3
     double precision,parameter::pi=3.141592653589793d0
 
     !> correction 12/2026 Hélène ! avant : kkapa=k0
@@ -103,9 +102,6 @@
     res1 = 0.d0
     res2 = 0.d0
     res3 = 0.d0
-    integrale1 = 1.d0
-    integrale2 = 1.d0
-    integrale3 = 1.d0
     res5 = 0.d0
     cpt = 0
 
@@ -211,66 +207,14 @@
         end do
 
 !**************INTEGRALES ****************************
-        do ig=1,ng
-            auxig = ig
-            choix = 1
-            call gauherS(int,choix,nb_gh)
-            integrale1(ig) = int
-            if (AG.eq.1) then
-                choix = 3
-                call gauherS(int,choix,nb_gh)
-                integrale3(ig) = int
-            endif
-            if (indictronq.eq.1) then
-                choix = 2
-                call gauherS(int,choix,nb_gh)
-                integrale2(ig) = int
-            endif
-        end do
-!************* FIN INTEGRALES ************************
-
         res = 0.d0
-
-!     gam2 = gamma(inv)
-! k indice les groupes
         do k=1,ng
-                !if(theta.gt.(1.d-5)) then
-!ccccc ancienne vraisemblance : ANDERSEN-GILL ccccccccccccccccccccccccc
-                    if(AG.EQ.1)then
-                        res = res+res2(k)-dlog(dsqrt(sig2))-dlog(2.d0*pi)/2.d0+ &
-                        dlog(integrale3(k))
-!ccccc nouvelle vraisemblance :ccccccccccccccccccccccccccccccccccccccccccccccc
-                    else
-                        res = res+res2(k)+dlog(integrale1(k)) &
-                        -dlog(integrale2(k))
-                    endif
-                    if ((res.ne.res).or.(abs(res).ge. 1.d30)) then
-                          funcpassplines_log=-1.d9
-                          goto 123
-                    end if
-                !else
-!     developpement de taylor d ordre 3
-!                   write(*,*)'************** TAYLOR *************'
-!cccc ancienne vraisemblance :ccccccccccccccccccccccccccccccccccccccccccccccc
-                    !if(AG.EQ.1)then
-                    !    res = res-dnb*dlog(theta*(res1(k)-res3(k))+1.d0) &
-                    !    -(res1(k)-res3(k))*(1.d0-theta*(res1(k)-res3(k))/2.d0 &
-                    !    +theta*theta*(res1(k)-res3(k))*(res1(k)-res3(k))/3.d0)+res2(k)+sum
-
-!cccc nouvelle vraisemblance :ccccccccccccccccccccccccccccccccccccccccccccccc
-                    !else
-                    !    res = res-dnb*dlog(theta*res1(k)+1.d0)-res1(k)*(1.d0-theta*res1(k) &
-                    !    /2.d0+theta*theta*res1(k)*res1(k)/3.d0) &
-                    !    +res2(k)+sum &
-                    !    +res3(k)*(1.d0-theta*res3(k)/2.d0 &
-                    !        +theta*theta*res3(k)*res3(k)/3.d0)
-                    !endif
-                       !if ((res.ne.res).or.(abs(res).ge. 1.d30)) then
-                        !  funcpassplines_log=-1.d9
-                         ! goto 123
-                       !end if
-                !endif
-            !endif
+            call shared_log_gh(k, res1(k), int)
+            res = res + res2(k) + int
+            if ((res.ne.res).or.(abs(res).ge.1.d30)) then
+                funcpassplines_log=-1.d9
+                goto 123
+            end if
         end do
     endif !fin boucle effet=0
 

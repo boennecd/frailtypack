@@ -1,4 +1,15 @@
 Changes in Version 3.9.0 December 2026
+o Log-normal frailty fits now reuse cluster totals and Gauss-Hermite rules.
+  Building the package requires quadLik, RcppArmadillo and R >= 4.4.0.
+o frailtyPenal(), jointRecCompet(), multivPenal(), longiPenal(), trivPenal()
+  and trivPenalNL() accept adaptive = TRUE and genz.level = 2 to 16.
+  These options update the quadrature during fitting. Signed sparse grids
+  can give a nonpositive integral. Check convergence and increase the level
+  or use a tensor rule if needed.
+o multivPenal() keeps its historical cumulative sum by default. Set nb.gh
+  explicitly, for example to 30, to count each tensor row once.
+o Pseudo-adaptive longitudinal fits use each patient's Cholesky factor.
+  Standard nonlinear fits now initialize the random effects at each node.
 o New features : Added the biv_surv argument to frailtyPenal() to fit a bivariate joint survival model for a unique non-terminal event (the first one) and a terminal event, using a shared gamma or log-normal frailty.
 o New features : In the bivariate joint survival model likelihood: implementation of an analytical integration over the shared gamma frailty
 o New features : Extended prediction() to provide dynamic predictions of terminal and first non-terminal events for bivariate joint survival models, conditional on survival and the observed non-terminal event history. Analytical integration is used for gamma frailty and Gauss-Hermite quadrature for log-normal frailty. Monte-Carlo confidence intervals are also available.

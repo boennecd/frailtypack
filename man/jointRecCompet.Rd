@@ -23,7 +23,7 @@ jointRecCompet(formula,
          init.Sigma = 0.5,
          init.Alpha1 = 0.1,
          init.Alpha2 = -0.1,
-         init.B = NULL)
+         init.B = NULL, adaptive = FALSE, genz.level = NULL)
 }
 \arguments{
 \item{formula}{a formula object, with the response for the first recurrent
@@ -111,6 +111,14 @@ links the hazard function of the recurrent event to the second terminal event.}
 \item{init.B}{Numeric vector of the same length and order 
 as the three covariate vectors for the recurrent, terminal1,
 and terminal2 events (in that order).}
+
+\item{adaptive}{Set to \code{TRUE} to centre the likelihood rule at each
+cluster's posterior mode and scale it with the local curvature.}
+
+\item{genz.level}{Use \code{NULL} for Gauss-Hermite quadrature. Supply an
+integer from 2 to 16 for a Genz-Keister grid. The level replaces the
+Gauss-Hermite order for fitting. Signed weights can give a nonpositive
+likelihood. Check convergence and compare estimates at a higher order.}
 }
 \value{
 Parameters estimates of a competing joint frailty model, more

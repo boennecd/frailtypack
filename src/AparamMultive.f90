@@ -21,7 +21,7 @@
         integer,save::indiv
         double precision,dimension(:),allocatable,save::zero
         double precision,dimension(:),allocatable,save::ghNodes,ghWeights
-        integer,save::ghPoints,typeJoint,event2_ind,terminal2_ind
+        integer,save::gh_rule(3),ghPoints,typeJoint,event2_ind,terminal2_ind
     
         !*****dace1
         double precision,dimension(:),allocatable,save::date,datedc,datemeta

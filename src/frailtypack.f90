@@ -76,7 +76,7 @@
     double precision,dimension(1,nsujetAux)::XBeta
     double precision,dimension(nbintervR0+1)::time
     integer,dimension(2)::istopp
-    integer,intent(in)::logNormal0,nbgh
+    integer,intent(in)::logNormal0,nbgh(3)
     integer,intent(in)::timedep0,nbinnerknots0,qorder0
     integer,dimension(nvaAux),intent(in)::filtretps0
     double precision,dimension(0:100,0:4*sum(filtretps0))::BetaTpsMat ! matrice des effets depedants du temps (4 colonnes par effet dep du tps)
@@ -104,7 +104,8 @@
     epsd=EPS(3) !1.d-4
 !AD:end
 
-    nb_gh = nbgh
+    gh_rule = nbgh
+    nb_gh = nbgh(1)
     timedep = timedep0
     npbetatps = (nbinnerknots0+qorder0-1)*sum(filtretps0)
     nbinnerknots = nbinnerknots0
@@ -2630,139 +2631,3 @@
     return
 
     end subroutine ludcmps
-
-!=============================================================
-! gauss hermite
-! func est l integrant, ss le resultat de l integrale sur -infty , +infty
-
-    SUBROUTINE gauherS(ss,choix,nnodes)
-
-    use tailles
-    use donnees
-    !use comon,only:auxig
-    !use comon,only:typeof
-
-    Implicit none
-
-    double precision,intent(out)::ss
-    integer,intent(in)::choix,nnodes
-    double precision::auxfunca,func1S,func2S,func3S
-    external::func1S,func2S,func3S
-    integer::j
-    
-    double precision,dimension(nnodes):: xx,ww
-    
-    if(nnodes.eq.5) then
-      xx(1:nnodes) = x5(1:nnodes)
-      ww(1:nnodes) = w5(1:nnodes)
-    else if (nnodes.eq.7) then
-      xx(1:nnodes) = x7(1:nnodes)
-      ww(1:nnodes) = w7(1:nnodes)
-    else if (nnodes.eq.9) then
-      xx(1:nnodes) = x9(1:nnodes)
-      ww(1:nnodes) = w9(1:nnodes)
-    else if (nnodes.eq.12) then
-      xx(1:nnodes) = x12(1:nnodes)
-      ww(1:nnodes) = w12(1:nnodes)
-    else if (nnodes.eq.15) then
-      xx(1:nnodes) = x15(1:nnodes)
-      ww(1:nnodes) = w15(1:nnodes)
-    else if (nnodes.eq.20) then
-      xx(1:nnodes) = x2(1:nnodes)
-      ww(1:nnodes) = w2(1:nnodes)
-    else if (nnodes.eq.32) then
-      xx(1:nnodes) = x3(1:nnodes)
-      ww(1:nnodes) = w3(1:nnodes)
-    end if
-            
-    ss=0.d0
-    do j = 1,nnodes
-      if (choix.eq.1) then
-        auxfunca=func1S(xx(j))
-        ss = ss+ww(j)*(auxfunca)
-      else
-        if (choix.eq.2) then
-          auxfunca=func2S(xx(j))
-          ss = ss+ww(j)*(auxfunca)
-        else
-          if (choix.eq.3) then
-            auxfunca=func3S(xx(j))
-            ss = ss+ww(j)*(auxfunca)
-          endif
-        endif
-      endif
-    end do
-
-    return
-
-    END SUBROUTINE gauherS
-
-!=====================================================================
-
-    double precision function func1S(frail)
-
-    use tailles
-    !use comon,only:stra
-    use comon,only:auxig,sig2,g,res5,c
-
-    IMPLICIT NONE
-
-    double precision,intent(in)::frail
-
-    integer::i
-    double precision::prod
-    double precision,parameter::pi=3.141592653589793d0
-
-    prod = 1.d0
-    do i=1,nsujetmax
-        if (g(i).eq.auxig) then
-            prod = prod * (dexp(frail)**c(i)) * &
-            dexp(-dexp(frail)*res5(i))
-        endif
-    enddo
-
-    func1S = prod*(1.d0/dsqrt(2.d0*pi*sig2))* &
-    dexp(-(frail**2.d0)/(2.d0*sig2))
-
-    return
-
-    end function func1S
-
-!=====================================================================
-
-    double precision function func2S(frail)
-
-    use comon,only:auxig,sig2,res3
-
-    IMPLICIT NONE
-
-    double precision,intent(in)::frail
-    double precision,parameter::pi=3.141592653589793d0
-
-    func2S = dexp(-dexp(frail)*res3(auxig))* &
-    (1.d0/dsqrt(2.d0*pi*sig2))* &
-    dexp(-(frail**2.d0)/(2.d0*sig2))
-
-    return
-
-    end function func2S
-
-!=====================================================================
-
-    double precision function func3S(frail)
-
-    use comon,only:auxig,sig2,res1,res3,nig
-    
-    IMPLICIT NONE
-
-    double precision,intent(in)::frail
-
-!    func3S = dexp(frail*nig(auxig))* &
-!    dexp(-dexp(frail)*(res1(auxig)-res3(auxig))-(frail**2.d0)/(2.d0*sig2))
-
-    func3S = dexp(frail*nig(auxig) &
-    -dexp(frail)*(res1(auxig)-res3(auxig))-(frail**2.d0)/(2.d0*sig2))
-
-    return
-
-    end function func3S

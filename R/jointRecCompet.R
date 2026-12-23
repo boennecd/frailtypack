@@ -36,7 +36,7 @@
 #'          init.Sigma = 0.5,
 #'          init.Alpha1 = 0.1,
 #'          init.Alpha2 = -0.1,
-#'          init.B = NULL)
+#'          init.B = NULL, adaptive = FALSE, genz.level = NULL)
 #'
 #' @param formula a formula object, with the response for the first recurrent
 #' event on the left of a \eqn{\sim} operator, and the terms on the right.
@@ -102,6 +102,12 @@
 #' of the random effect in the likelihood. Possible values are 'squared' or 'exponential'. 
 #' Default is 'squared'. See Details. 
 #' 
+#' @param adaptive Set to \code{TRUE} to centre the likelihood rule at each
+#' cluster's posterior mode and scale it with the local curvature.
+#' @param genz.level Use \code{NULL} for Gauss-Hermite quadrature. Supply an
+#' integer from 2 to 16 for a Genz-Keister grid. The level replaces the
+#' Gauss-Hermite order for fitting. Signed weights can give a nonpositive
+#' likelihood. Check convergence and compare estimates at a higher order.
 #' @param GHpoints Integer. Number of nodes for Gauss-Hermite integration
 #' to marginalize random effects/frailties. Default is 32.
 #'
@@ -288,7 +294,7 @@
            init.Sigma = 0.5,
            init.Alpha1 = 0.1,
            init.Alpha2 = -0.1,
-           init.B = NULL)
+           init.B = NULL, adaptive = FALSE, genz.level = NULL)
 {
 #############################################################
 #############################################################
@@ -629,6 +635,7 @@ if(typeof==0 ){ # splines, single random effect
 #########################################################################
 # (5) Define GH nodes Weights
 
+rule <- gh_rule(order = GHpoints, genz.level = genz.level, adaptive = adaptive)
 gh <- statmod::gauss.quad(GHpoints, kind="hermite")
 ghNodes = gh$nodes
 ghWeights = gh$weights * exp(gh$nodes^2)
@@ -915,7 +922,7 @@ if(any(is.na(modelmatrix1))|any(is.na(modelmatrix2))|any(is.na(modelmatrix3))|an
 # (9) Send to Fortran for optimization 
 
     ans <- .Fortran(C_joint_competing,
-                controls = as.integer(controls),
+                controls = as.integer(c(controls, rule[2:3])),
                 nobsEvent = as.integer(nobsEvent), #nobsEvent
                 k0 = as.double(kappa),
 
@@ -1001,6 +1008,8 @@ if(any(is.na(modelmatrix1))|any(is.na(modelmatrix2))|any(is.na(modelmatrix3))|an
 ######################################################################################################
 ######################################################################################################
 # (10) Format Model Summary Tables
+ ans$adaptive <- adaptive
+ ans$genz.level <- genz.level
  if(jointGeneral == F & hazard == "Weibull"){
  	f <- function(b){
  		c(b[1:6]^2,#exp(b[1:6])^2,

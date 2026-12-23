@@ -4,7 +4,11 @@
 
 #include "frailtypack.h"
 
+extern void F77_NAME(frailtygh)(const int *, const double *, const double *,
+                                const double *, const double *, double *);
+
 static const R_FortranMethodDef FortEntries[] = {
+    {"frailtygh",            (DL_FUNC) &F77_SUB(frailtygh),             6},
     {"additive",             (DL_FUNC) &F77_SUB(additive),             62},
     {"cvpl",                 (DL_FUNC) &F77_SUB(cvpl),                 32}, /*!> ajout biv_surv 12/2026 Hélène*/
     {"cvpl_logn",            (DL_FUNC) &F77_SUB(cvpl_logn),            32}, /*!> ajout biv_surv 12/2026 Hélène*/

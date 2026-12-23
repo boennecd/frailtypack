@@ -12,7 +12,7 @@ cross.validation = FALSE, jointGeneral,n.knots, kappa, maxit = 300, hazard =
 "Splines", nb.int, RandDist = "Gamma", nb.gh, nb.gl, betaknots = 1, betaorder = 3,
 initialize = TRUE, init.B, init.Theta, init.Alpha, Alpha, init.hazard.weib, init.Ksi,
 Ksi, init.Eta, LIMparam = 1e-3, LIMlogl = 1e-3, LIMderiv = 1e-3, print.times =
-TRUE, biv_surv = FALSE)
+TRUE, biv_surv = FALSE, adaptive = FALSE, genz.level = NULL)
 }
 \arguments{
 \item{formula}{a formula object, with the response on the left of a
@@ -182,6 +182,14 @@ the non-terminal event stops at its occurrence.
 
 An error is returned if more than one non-terminal event is observed for
 a subject. The default is \code{FALSE}.}
+
+\item{adaptive}{Set to \code{TRUE} to centre the log-normal likelihood rule at each
+cluster's posterior mode and scale it with the local curvature.}
+
+\item{genz.level}{Use \code{NULL} for Gauss-Hermite quadrature. Supply an
+integer from 2 to 16 for a Genz-Keister grid. The level replaces the
+Gauss-Hermite order for fitting. Signed weights can give a nonpositive
+likelihood. Check convergence and compare estimates at a higher order.}
 }
 \value{
 The following components are included in a 'frailtyPenal' object for each

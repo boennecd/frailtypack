@@ -128,7 +128,7 @@
 #'  method.GH = "Standard",seed.MC = 1, n.nodes, LIMparam = 1e-3,
 #'  LIMlogl = 1e-3, LIMderiv = 1e-3, print.times = TRUE, med.nmc = 500,
 #'  pte.times = NULL, pte.ntimes = NULL, pte.nmc = 500,
-#'  pte.boot = FALSE, pte.nboot = 2000)
+#'  pte.boot = FALSE, pte.nboot = 2000, adaptive = FALSE, genz.level = NULL)
 #' @param formula a formula object, with the response on the left of a
 #'   \eqn{\sim} operator, and the terms on the right. The response must be a
 #'   survival object as returned by the 'Surv' function like in survival
@@ -217,6 +217,13 @@
 #'   Default is 0.5 for each element.
 #' @param init.Eta Initial values for regression coefficients for the link
 #'   function. Default is 0.5 for each.
+#' @param adaptive With \code{method.GH = "Standard"}, set this to \code{TRUE}
+#' to centre the rule at each patient's posterior mode. The fit estimates
+#' curvature from the joint log density at each parameter vector.
+#' @param genz.level With \code{method.GH = "Standard"}, supply a level
+#' from 2 to 16 for a Genz-Keister grid. The default \code{NULL} uses
+#' Gauss-Hermite quadrature. Signed weights can give a nonpositive integral.
+#' Check convergence and compare estimates with adaptive Gauss-Hermite.
 #' @param method.GH Method for the Gauss-Hermite quadrature: \code{"Standard"}
 #'   for the standard non-adaptive Gaussian quadrature, \code{"Pseudo-adaptive"}
 #'   for the pseudo-adaptive Gaussian quadrature, \code{"Monte-carlo"} for the
@@ -557,7 +564,7 @@
             maxit = 350, hazard = "Splines", mediation = FALSE, med.center = NULL, med.trt = NULL,
             init.longi = NULL, init.surv = NULL, init.Eta, method.GH = "Standard",seed.MC = 1, n.nodes, LIMparam = 1e-3,
             LIMlogl = 1e-3, LIMderiv = 1e-3, print.times = TRUE, med.nmc = 500,
-            pte.times = NULL, pte.ntimes = NULL, pte.nmc = 500, pte.boot = FALSE, pte.nboot = 2000)
+            pte.times = NULL, pte.ntimes = NULL, pte.nmc = 500, pte.boot = FALSE, pte.nboot = 2000, adaptive = FALSE, genz.level = NULL)
   {
     # Ajout de la fonction minmin issue de print.survfit, permettant de calculer la mediane
     minmin <- function(y, x) {
@@ -576,7 +583,7 @@
     OrderLong <- data.Longi[,id]
     OrderDat <- data[,id]
     m2 <- match.call()
-    m2$formula <-  m2$data <- m2$random <- m2$random.Binary <- m2$fixed.Binary<- m2$id <- m2$link <-m2$timevar <- m2$n.knots <- m2$kappa <- m2$maxit <- m2$hazard  <- m2$init.B <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$left.censoring <- m2$GLMlog <- m2$MTP <- m2$init.Random <- m2$init.longi <- m2$init.surv <- m2$init.Eta <- m2$method.GH <- m2$seed.MC<- m2$intercept <- m2$n.nodes <- m2$mediation <- m2$med.center <- m2$med.trt <-m2$med.nmc <- m2$pte.times <- m2$pte.ntimes <- m2$pte.nmc <- m2$pte.boot <- m2$pte.nboot <- m2$... <- NULL
+    m2$formula <-  m2$data <- m2$random <- m2$random.Binary <- m2$fixed.Binary<- m2$id <- m2$link <-m2$timevar <- m2$n.knots <- m2$kappa <- m2$maxit <- m2$hazard  <- m2$init.B <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$left.censoring <- m2$GLMlog <- m2$MTP <- m2$init.Random <- m2$init.longi <- m2$init.surv <- m2$init.Eta <- m2$adaptive <- m2$genz.level <- m2$method.GH <- m2$seed.MC<- m2$intercept <- m2$n.nodes <- m2$mediation <- m2$med.center <- m2$med.trt <-m2$med.nmc <- m2$pte.times <- m2$pte.ntimes <- m2$pte.nmc <- m2$pte.boot <- m2$pte.nboot <- m2$... <- NULL
     Names.data.Longi <- m2$data.Longi
     # TWO-PART indicator
     TwoPart <- ifelse(formula.Binary==FALSE, FALSE, TRUE) # true if two-part activated
@@ -621,6 +628,9 @@
       stop("Only 'Standard', 'Pseudo-adaptive', 'Monte-carlo' and 'HRMSYM' method can be specified as a method for the Gaussian quadrature")
     }
     GH <- switch(method.GH,"Standard"=0,"Pseudo-adaptive"=1,"HRMSYM"=2,"Monte-carlo"=3,"QMC"=4)
+    rule <- gh_rule(order = 1L, genz.level = genz.level, adaptive = adaptive)
+    if (GH != 0 && any(rule[2:3] != 0L))
+      stop("Use method.GH = 'Standard' with adaptive or genz.level.")
 
   if(GH<=2){
     if(!missing(n.nodes) ){
@@ -804,7 +814,7 @@
     m <- match.call(expand.dots = FALSE) # recupere l'instruction de l'utilisateur
 
 
-    m$formula.LongitudinalData <- m$formula.Binary <- m$data.Longi <- m$n.knots <- m$random <- m$random.Binary <- m$fixed.Binary <- m$link <- m$timevar <- m$id <- m$kappa <- m$maxit <- m$hazard  <- m$init.B <- m$LIMparam <- m$LIMlogl <- m$LIMderiv <- m$left.censoring <- m$GLMlog <- m$MTP <- m$print.times <- m$init.Random <- m$init.longi <- m$init.surv <- m$init.Eta <- m$method.GH <- m$seed.MC <- m$intercept <- m$n.nodes <- m$mediation <- m$med.center <- m$med.trt <-m$med.nmc <- m$pte.times <- m$pte.ntimes <- m$pte.nmc <- m$pte.boot <- m$pte.nboot  <- NULL
+    m$formula.LongitudinalData <- m$formula.Binary <- m$data.Longi <- m$n.knots <- m$random <- m$random.Binary <- m$fixed.Binary <- m$link <- m$timevar <- m$id <- m$kappa <- m$maxit <- m$hazard  <- m$init.B <- m$LIMparam <- m$LIMlogl <- m$LIMderiv <- m$left.censoring <- m$GLMlog <- m$MTP <- m$print.times <- m$init.Random <- m$init.longi <- m$init.surv <- m$init.Eta <- m$adaptive <- m$genz.level <- m$method.GH <- m$seed.MC <- m$intercept <- m$n.nodes <- m$mediation <- m$med.center <- m$med.trt <-m$med.nmc <- m$pte.times <- m$pte.ntimes <- m$pte.nmc <- m$pte.boot <- m$pte.nboot  <- NULL
 
 
     special <- c("strata", "cluster", "subcluster", "terminal","num.id","timedep")
@@ -2536,7 +2546,7 @@ seed.MC=ifelse(seed.MC==F,0,seed.MC) # seed for Monte-carlo (0 if random / unspe
 			#BetaTpsMatY = as.double(matrix(0,nrow=101,ncol=1+4*0)),#for future developments
       BetaTps=array(rep(as.double(matrix(0,nrow=101,ncol=1+4*0)),3),dim=c(101,1,3)),
 			EPS=as.double(c(LIMparam,LIMlogl,LIMderiv)),
-			GH = c(as.integer(GH),as.integer(n.nodes)),
+			GH = c(as.integer(GH), as.integer(n.nodes), rule[2:3]),
 			paGH = data.matrix(cbind(b_lme,invBi_cholDet,as.data.frame(invBi_chol))),
       mediation=as.double(c(ifelse(mediation,1,0),
                             ncenters,ifelse(TRUE,1,0),rank_trtM,rank_trtT,
@@ -2899,6 +2909,8 @@ if(mediation){
     fit$Frailty <- FALSE
     fit$max_rep <- max_rep
     fit$joint.clust <- 1
+    fit$adaptive <- adaptive
+    fit$genz.level <- genz.level
     fit$methodGH <- method.GH
     fit$n.nodes <- n.nodes
     fit$TwoPart <- TwoPart # add TwoPart

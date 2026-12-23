@@ -384,77 +384,17 @@ double precision function funcpajcompetingsplines(b,np,id,thi,jd,thj,k0)
     !        integrale3(ig) = int !moins bon
     !    end do
 
-    if(typeJoint.eq.0)then
-        do k=1, ng
-            ss=0.d0
-            do j=1, ghPoints
-                weight = ghWeights(j)
-                frail = ghNodes(j)
-                ss = ss + &
-                (weight* dexp( & ! GQ Weights
-                frail * cpt(k) - dexp(frail)*(res1(k)-res3(k)) & ! recurrent event 1
-                + alpha1 * frail * cdc(k) - dexp(frail*alpha1) * aux1(k) & ! terminal event 1
-                + alpha2 * frail * cdc2(k) - dexp(frail*alpha2) * aux2(k) & ! terminal event 2
-                - (frail**2.d0)/(2.d0*theta)))! frailty distribution (normal)
-            end do
-            if((ss.eq.0.0d0)) ss = 1.0d-10 ! integral should not be too small when theta is large
-            integrale3(k) = ss
-            if((dlog(ss).gt.1000).and.(.true.)) then 
-                ss=0.0d0
-                do j=1,ghPoints
-                    weight = ghWeights(j)
-                    frail = ghNodes(j)
-                    ss  = ss + (weight* dexp( & ! GQ Weights
-                    frail * cpt(k) - dexp(frail)*(res1(k)-res3(k)) & ! recurrent event 1
-                    + alpha1 * frail * cdc(k) - dexp(frail*alpha1) * aux1(k) & ! terminal event 1
-                    + alpha2 * frail * cdc2(k) - dexp(frail*alpha2) * aux2(k) & ! terminal event 2
-                    - (frail**2.d0)/(2.d0*theta)))! frailty distribution (normal)
-                end do 
-            end if 
-        end do
-    else ! typeJoint = 1
-        do k=1, ng
-            ss=0.d0
-            do j=1, ghPoints ! randdom effect for terminal 1
-                do l = 1, ghPoints ! random effect for terminal 2
-                    weight = ghWeights(j)
-                    weight2 = ghWeights(l)
-                    frail = ghNodes(j)
-                    frail2 = ghNodes(l)
-                    ss = ss + &
-                    (weight * weight2 * dexp( & ! GQ Weights
-                    (frail + frail2) * cpt(k) - dexp(frail + frail2)*(res1(k)-res3(k)) & ! recurrent event 1
-                    + alpha1 * frail * cdc(k) - dexp(frail*alpha1) * aux1(k) & ! terminal event 1
-                    + alpha2 * frail2 * cdc2(k) - dexp(frail2*alpha2) * aux2(k) & ! terminal event 2
-                    - (((frail**2.d0)/theta) + ((frail2**2.d0)/theta2) - &
-                    ((2.0d0*frail*frail2*rho)/dsqrt(theta)/dsqrt(theta2)))&
-                    /(2.d0*(1.d0-(rho**2.d0)))))! frailty distribution (multivariate normal)
-                end do
-            end do
-            if((ss.eq.0.0d0)) ss = 1.0d-10 ! integral should not be too small when theta is large
-            integrale3(k) = ss
-            if (integrale3(k).ne.integrale3(k)) then
-                funcpajcompetingsplines=-1.d9
-                goto 123
-            end if
-        end do
-    end if
-    !--------------------------------------------------
+    do k=1,ng
+        call competing_log_gh(k, cpt(k), integrale3(k))
+    end do
+
     ! Combine Likelihood
 
     res = 0.d0
 
-    if(typeJoint.eq.0)then
-        do k=1,ng
-            res = res + res2(k)+res2dc(k)+res2dc2(k)+dlog(integrale3(k))- &
-            dlog(2.d0*pi)/2.d0 - dlog(dsqrt(theta))
-        end do
-    else !typeJoint = 1
-        do k=1,ng
-            res = res + res2(k)+res2dc(k)+res2dc2(k)+dlog(integrale3(k))- &
-            dlog(dsqrt(theta)) - dlog(dsqrt(theta2)) - dlog(dsqrt(1.0d0-(rho**2.0d0))) - dlog(2.d0*pi)
-        end do
-    end if
+    do k=1,ng
+        res = res + res2(k)+res2dc(k)+res2dc2(k)+integrale3(k)
+    end do
 
     !-------------------------------------------------
     ! Calculate Penalization

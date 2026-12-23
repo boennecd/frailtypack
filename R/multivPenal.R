@@ -110,7 +110,7 @@
 #' 
 #' multivPenal(formula, formula.Event2, formula.terminalEvent, data, initialize
 #' = TRUE, recurrentAG = FALSE, n.knots, kappa, maxit = 350, hazard =
-#' "Splines", nb.int, print.times = TRUE)
+#' "Splines", nb.int, print.times = TRUE, nb.gh = NULL, adaptive = FALSE, genz.level = NULL)
 #' @param formula a formula object, with the response for the first recurrent
 #' event on the left of a \eqn{\sim} operator, and the terms on the right. The
 #' response must be a survival object as returned by the 'Surv' function like
@@ -166,6 +166,17 @@
 #' parametric hazard functions ("Piecewise-per", "Piecewise-equi"). Third is
 #' Number of intervals (between 1 and 20) for the death parametric hazard
 #' functions ("Piecewise-per", "Piecewise-equi")
+#' @param adaptive Set to \code{TRUE} to centre the likelihood rule at each
+#' cluster's posterior mode and scale it with the local curvature.
+#' @param genz.level Use \code{NULL} for Gauss-Hermite quadrature. Supply an
+#' integer from 2 to 16 for a Genz-Keister grid. The level replaces the
+#' Gauss-Hermite order for fitting. Signed weights can give a nonpositive
+#' likelihood. Check convergence and compare estimates at a higher order.
+#' @param nb.gh Number of Gauss-Hermite nodes per frailty. Supply a positive
+#' integer to use a tensor product. For compatibility, the default fixed
+#' fit with \code{nb.gh = NULL} retains the historical cumulative row sums.
+#' Use \code{nb.gh = 30} to sum each row once. Estimates can change.
+#' Adaptive Gauss-Hermite uses 30 nodes per frailty if omitted.
 #' @param print.times a logical parameter to print iteration process. Default
 #' is TRUE.
 #' @return Parameters estimates of a multivariate joint frailty model, more
@@ -346,7 +357,8 @@
 #' 
 "multivPenal" <-
   function(formula, formula.Event2, formula.terminalEvent, data, initialize=TRUE, recurrentAG=FALSE,
-           n.knots, kappa, maxit=350, hazard="Splines", nb.int, print.times=TRUE)
+           n.knots, kappa, maxit=350, hazard="Splines", nb.int, print.times=TRUE,
+           nb.gh = NULL, adaptive = FALSE, genz.level = NULL)
   {
     
     ## pour l'utilisateur theta1 est theta, et theta2 est eta (variances des frailties)
@@ -389,7 +401,12 @@
     # nb.int = c(nb.int1, nb.int2, nb.int3)
     
     call <- match.call()
+    rule <- gh_rule(order = if (is.null(x = nb.gh)) 30L else nb.gh,
+                    genz.level = genz.level, adaptive = adaptive)
+    if (is.null(x = nb.gh) && !adaptive && is.null(x = genz.level))
+      rule[1] <- 0L
     mCall <- match.call()
+    mCall$nb.gh <- mCall$adaptive <- mCall$genz.level <- NULL
     mCall$formula <- mCall$formula.terminalEvent <- mCall$formula.Event2 <- mCall$recurrentAG <-
       mCall$initialize <- mCall$n.knots <- mCall$kappa <- mCall$maxit <- 
       mCall$hazard <- mCall$nb.int <- mCall$print.times <- NULL
@@ -1429,7 +1446,7 @@
     nobsEvent <- c(n,n2,ng)
     nbvar <- c(nvarRec,nvarEnd,nvarRec2)
     
-    maxIteration <- c(maxit,maxit)
+    maxIteration <- c(maxit, maxit, rule)
     nbIntervEvent <- c(nbintervR,nbintervDC,nbintervR2)
     mtEvent <- c(size1,size2,size3)
     mt1Event <- c(mt11,mt12,mt13)
@@ -1547,6 +1564,9 @@
     #AD:
     np <- ans$np
     fit <- NULL
+    fit$nb.gh <- nb.gh
+    fit$adaptive <- adaptive
+    fit$genz.level <- genz.level
     fit$b <- ans$b
     fit$na.action <- attr(m, "na.action")
     fit$call <- call

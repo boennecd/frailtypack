@@ -124,7 +124,7 @@
 #' left.censoring = FALSE, recurrentAG = FALSE, n.knots, kappa, maxit = 300,
 #' hazard = "Splines", init.B, init.Random, init.Eta, init.Alpha, method.GH =
 #' "Standard", n.nodes, LIMparam = 1e-3, LIMlogl = 1e-3, LIMderiv = 1e-3,
-#' print.times = TRUE)
+#' print.times = TRUE, adaptive = FALSE, genz.level = NULL)
 #' @param formula a formula object, with the response on the left of a
 #' \eqn{\sim} operator, and the terms on the right. The response must be a
 #' survival object as returned by the 'Surv' function like in survival package.
@@ -192,6 +192,13 @@
 #' functions, first for the recurrent events (\eqn{\bold{\eta}_R}) and for the
 #' terminal event (\eqn{\bold{\eta}_T}).
 #' @param init.Alpha Initial value for parameter alpha
+#' @param adaptive With \code{method.GH = "Standard"}, set this to \code{TRUE}
+#' to centre the rule at each patient's posterior mode. The fit estimates
+#' curvature from the joint log density at each parameter vector.
+#' @param genz.level With \code{method.GH = "Standard"}, supply a level
+#' from 2 to 16 for a Genz-Keister grid. The default \code{NULL} uses
+#' Gauss-Hermite quadrature. Signed weights can give a nonpositive integral.
+#' Check convergence and compare estimates with adaptive Gauss-Hermite.
 #' @param method.GH Method for the Gauss-Hermite quadrature: \code{"Standard"}
 #' for the standard non-adaptive Gaussian quadrature, \code{"Pseudo-adaptive"}
 #' for the pseudo-adaptive Gaussian quadrature and \code{"HRMSYM"} for the
@@ -454,7 +461,7 @@
 #' 
 "trivPenal" <- function (formula, formula.terminalEvent, formula.LongitudinalData, data,  data.Longi, random, id, intercept = TRUE, link="Random-effects",
                          left.censoring=FALSE, recurrentAG=FALSE, n.knots, kappa, maxit=300, hazard="Splines", init.B,init.Random, init.Eta, init.Alpha, 
-                         method.GH = "Standard", n.nodes, LIMparam=1e-3, LIMlogl=1e-3, LIMderiv=1e-3, print.times=TRUE){
+                         method.GH = "Standard", n.nodes, LIMparam=1e-3, LIMlogl=1e-3, LIMderiv=1e-3, print.times=TRUE, adaptive = FALSE, genz.level = NULL){
   
   # Ajout de la fonction minmin issue de print.survfit, permettant de calculer la mediane
   minmin <- function(y, x) {
@@ -471,11 +478,11 @@
   }
   
   m3 <- match.call() # longitudinal
-  m3$formula <- m3$formula.terminalEvent <- m3$data <- m3$recurrentAG <- m3$random <- m3$id <- m3$link <- m3$n.knots <- m3$kappa <- m3$maxit <- m3$hazard <- m3$init.B <- m3$LIMparam <- m3$LIMlogl <- m3$LIMderiv <- m3$print.times <- m3$left.censoring <- m3$init.Random <- m3$init.Eta <- m3$init.Alpha <- m3$method.GH <- m3$intercept <- m3$n.nodes <- m3$... <- NULL
+  m3$formula <- m3$formula.terminalEvent <- m3$data <- m3$recurrentAG <- m3$random <- m3$id <- m3$link <- m3$n.knots <- m3$kappa <- m3$maxit <- m3$hazard <- m3$init.B <- m3$LIMparam <- m3$LIMlogl <- m3$LIMderiv <- m3$print.times <- m3$left.censoring <- m3$init.Random <- m3$init.Eta <- m3$init.Alpha <- m3$adaptive <- m3$genz.level <- m3$method.GH <- m3$intercept <- m3$n.nodes <- m3$... <- NULL
   Names.data.Longi <- m3$data.Longi
   
   m2 <- match.call() #terminal
-  m2$formula <- m2$formula.terminalEvent <- m2$formula.LongitudinalData <- m2$data.Longi <- m2$recurrentAG <- m2$random <- m2$id <- m2$link <- m2$n.knots <- m2$kappa <- m2$maxit <- m2$hazard  <-  m2$init.B <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$left.censoring <- m2$init.Random <- m2$init.Eta <- m2$init.Alpha <- m2$method.GH <- m2$intercept <- m2$n.nodes <- m2$... <- NULL
+  m2$formula <- m2$formula.terminalEvent <- m2$formula.LongitudinalData <- m2$data.Longi <- m2$recurrentAG <- m2$random <- m2$id <- m2$link <- m2$n.knots <- m2$kappa <- m2$maxit <- m2$hazard  <-  m2$init.B <- m2$LIMparam <- m2$LIMlogl <- m2$LIMderiv <- m2$print.times <- m2$left.censoring <- m2$init.Random <- m2$init.Eta <- m2$init.Alpha <- m2$adaptive <- m2$genz.level <- m2$method.GH <- m2$intercept <- m2$n.nodes <- m2$... <- NULL
   Names.data.Terminal <- m2$data
   
   TwoPart <- FALSE# two-part not programmed yet
@@ -498,6 +505,9 @@
     stop("Only 'Standard', 'Pseudo-adaptive' and 'HRMSYM' hazard can be specified as a method for the Gaussian quadrature")
   }
   GH <- switch(method.GH,"Standard"=0,"Pseudo-adaptive"=1,"HRMSYM"=2)
+  rule <- gh_rule(order = 1L, genz.level = genz.level, adaptive = adaptive)
+  if (GH != 0 && any(rule[2:3] != 0L))
+    stop("Use method.GH = 'Standard' with adaptive or genz.level.")
   
   if(!missing(n.nodes) ){
     if(!n.nodes%in%c(5,7,9,12,15,20,32)) stop("Number of points used in the numerical integration must be chosen from following: 5, 7, 9, 12, 15, 20, 32")
@@ -580,7 +590,7 @@
   
   m <- match.call(expand.dots = FALSE) # recurrent events
   
-  m$formula.LongitudinalData <- m$formula.terminalEvent <- m$recurrentAG <- m$data.Longi <- m$n.knots <- m$random <- m$link  <- m$id <- m$kappa <- m$maxit <- m$hazard   <-  m$init.B <- m$LIMparam <- m$LIMlogl <- m$LIMderiv <- m$left.censoring <- m$print.times <- m$init.Random <- m$init.Eta <- m$init.Alpha <- m$method.GH <- m$intercept <- m$n.nodes <- m$... <- NULL
+  m$formula.LongitudinalData <- m$formula.terminalEvent <- m$recurrentAG <- m$data.Longi <- m$n.knots <- m$random <- m$link  <- m$id <- m$kappa <- m$maxit <- m$hazard   <-  m$init.B <- m$LIMparam <- m$LIMlogl <- m$LIMderiv <- m$left.censoring <- m$print.times <- m$init.Random <- m$init.Eta <- m$init.Alpha <- m$adaptive <- m$genz.level <- m$method.GH <- m$intercept <- m$n.nodes <- m$... <- NULL
   
   
   special <- c("strata", "cluster", "subcluster", "terminal","num.id","timedep")
@@ -1854,7 +1864,7 @@
                   #BetaTpsMatY = as.double(matrix(0,nrow=101,ncol=1+4*0)),# for future developments
                   BetaTps=array(rep(as.double(matrix(0,nrow=101,ncol=1+4*0)),3),dim=c(101,1,3)),
                   EPS=as.double(c(LIMparam,LIMlogl,LIMderiv)),
-                  GH = c(as.integer(GH),as.integer(n.nodes)),
+                  GH = c(as.integer(GH), as.integer(n.nodes), rule[2:3]),
                   paGH = data.matrix(cbind(b_lme,invBi_cholDet,as.data.frame(invBi_chol))),
                   mediation=as.double(c(ifelse(FALSE,1,0),
                             0,ifelse(TRUE,1,0),0,0,
@@ -2193,6 +2203,8 @@
   else fit$intercept <- FALSE
   
   fit$Frailty <- FALSE
+  fit$adaptive <- adaptive
+  fit$genz.level <- genz.level
   fit$methodGH <- method.GH
   fit$n.nodes <- n.nodes
   class(fit) <- "trivPenal"

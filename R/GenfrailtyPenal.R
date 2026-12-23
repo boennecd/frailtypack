@@ -3856,7 +3856,7 @@
                       BetaTpsMat = as.double(matrix(0,nrow=101, ncol=1+4*nvartimedep)),
                       BetaTpsMatDc = as.double(matrix(0,nrow=101, ncol=1+4*nvartimedep2)),
                       EPS = as.double(c(LIMparam, LIMlogl, LIMderiv)),
-                      nbgauss = as.integer(c(nb.gh,nb.gl))
+                      nbgauss = as.integer(c(nb.gh, nb.gl, 0L, 0L))
       )#,
       #PACKAGE = "frailtypack") #65 arguments
 

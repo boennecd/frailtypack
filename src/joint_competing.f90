@@ -68,7 +68,7 @@ subroutine joint_competing(controls,nobsEvent,k0,&
     IMPLICIT NONE  
     !-------------------------------------------------
     ! Inputs (in order of entry)
-    integer,dimension(12),intent(in)::controls
+    integer,dimension(14),intent(in)::controls
     integer,intent(in)::constraintfrail
     !controls = c(maxit = maxit[1], # [1] 
     !     initialize = initialize, # [2] 
@@ -250,6 +250,7 @@ subroutine joint_competing(controls,nobsEvent,k0,&
     event2_ind0 = controls(9)
     terminal2_ind0 = controls(10)
     ghPoints = controls(11)
+    gh_rule = [ghPoints, controls(13:14)]
     typeJoint = controls(12)
 
     nzloco=nz0

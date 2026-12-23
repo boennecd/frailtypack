@@ -147,7 +147,7 @@ subroutine joint_longi(VectNsujet,ngnzag,k0,tt00,tt10,ic0,groupe0&
     double precision,dimension(paratps(2,1)+paratps(3,1))::basis
     double precision,dimension(3),intent(inout)::EPS ! seuils de convergence :
     ! on recupere les valeurs obtenues lors de l'algorithme a la fin
-    integer,dimension(2),intent(in):: GH
+    integer,dimension(4),intent(in):: GH
     double precision,dimension(ngnzag(1),Vectnb0(1)+1+Vectnb0(1) + (Vectnb0(1)*(Vectnb0(1)-1))/2),intent(in):: paGH
     character(len=100)::bar
     !add TwoPart
@@ -395,11 +395,13 @@ subroutine joint_longi(VectNsujet,ngnzag,k0,tt00,tt10,ic0,groupe0&
     allocate(etaydc(netadc),etayr(netar),b_lme(ng,nb1),invBi_cholDet(ng),invBi_chol(ng,nb_re))
     method_GH = GH(1)
     nodes_number = GH(2)
+    gh_rule = GH(2:4)
+    longi_quadlik = any(GH(3:4) /= 0)
     if(method_GH.eq.1) then
       do i=1,ng
         b_lme(i,1:nb1) = paGH(i,1:nb1)
         invBi_cholDet(i) = paGH(i,nb1+1)
-        invBi_chol(i,1:nb_re) = paGH(1,(nb1+2):(nb1+1+nb_re))
+        invBi_chol(i,1:nb_re) = paGH(i,(nb1+2):(nb1+1+nb_re))
       end do
     else
       b_lme = 0.d0
@@ -2916,6 +2918,7 @@ double precision function func10J(frail3,frail2,frail)
 end function func10J
 !#################################################################################### add TwoPart (4 correlated random effects)
 double precision function funcTP4J(frail4,frail3,frail2,frail)
+        use comon, only: longi_quadlik
         use optim
         use tailles
         use comongroup,only:vet2!vet
@@ -3193,7 +3196,7 @@ double precision function funcTP4J(frail4,frail3,frail2,frail)
                         + cdc(numpat)*(etaydc(1)*current_mean(1))
         end if
 
-        funcTP4J = dexp(funcTP4J)
+        if (.not.longi_quadlik) funcTP4J = dexp(funcTP4J)
 
     !        deallocate(mu1)
         if(TwoPart.eq.1) deallocate(mu1B) ! add TwoPart
@@ -3203,6 +3206,7 @@ end function funcTP4J
 !****************** func8J **********************
 !***********************************************
 double precision function func8J(frail,frail2)
+        use comon, only: longi_quadlik
         use optim
         use tailles
         use comongroup,only:vet,vet2
@@ -3466,7 +3470,7 @@ double precision function func8J(frail,frail2)
                                             +Xea22(2)*(nig(i)+alpha*cdc(i))
             end if
 
-        func8J = dexp(func8J)
+        if (.not.longi_quadlik) func8J = dexp(func8J)
 
     !    deallocate(mu1)
 
@@ -3476,6 +3480,7 @@ end function func8J
 !****************** func9J **********************
 !***********************************************
 double precision function func9J(frail,frail2,frail3)
+        use comon, only: longi_quadlik
         use optim
         use tailles
         use comongroup,only:vet,vet2
@@ -3743,7 +3748,7 @@ double precision function func9J(frail,frail2,frail3)
                                             +Xea22(3)*(nig(i)+alpha*cdc(i))
             end if
 
-                            func9J = dexp(func9J)
+                            if (.not.longi_quadlik) func9J = dexp(func9J)
 
     !            deallocate(mu1)
 
@@ -3753,6 +3758,7 @@ end function func9J
 !****************** func11J **********************
 !***********************************************
 double precision function func11J(frail,frail2,frail3,frail4)
+        use comon, only: longi_quadlik
         use optim
         use tailles
         use comongroup,only:vet,vet2
@@ -4025,7 +4031,7 @@ double precision function func11J(frail,frail2,frail3,frail4)
                                             +Xea22(nea)*(nig(i)+alpha*cdc(i))
             end if
 
-                            func11J = dexp(func11J)
+                            if (.not.longi_quadlik) func11J = dexp(func11J)
 
     !            deallocate(mu1)
 
@@ -4561,6 +4567,7 @@ end function survdcCM
 !====================================================================
 !====================================================================
 double precision function funcG(frail5,frail4,frail3,frail2,frail)
+        use comon, only: longi_quadlik
                 
                     use tailles
                     !use comongroup,only:vet2!vet
@@ -5280,7 +5287,7 @@ double precision function funcG(frail5,frail4,frail3,frail2,frail)
                     end if
                     end if
                     
-                funcG = dexp(funcG)
+                if (.not.longi_quadlik) funcG = dexp(funcG)
             !                open(2,file='/users/dr/debug.txt')  
             !       write(2,*)'positionVarT',positionVarT(:)
             !       write(2,*)'Bcv',Bcv
