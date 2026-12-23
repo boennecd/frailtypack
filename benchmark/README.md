@@ -26,6 +26,7 @@ Rscript --vanilla benchmark/trial.R "$work/trial.so"
 # Set the last argument to the number of measured rounds.
 # Append case numbers to run a subset, for example 3 4 5 6 for three rounds of cases 4–6.
 Rscript --vanilla benchmark/fits.R "$work/old" "$work/pr" 3
+Rscript --vanilla benchmark/reference.R fits-1.rds
 ```
 
 The trial driver uses the Fortran module files left in `src` by the local
@@ -49,6 +50,11 @@ the package and adds no test entry point to the installed library.
   hazards. The comparison squares the Weibull and variance parameters that
   enter these likelihoods as squares. It reports maximum absolute parameter
   and standard error differences where available.
+* `reference.R` reads cases 4–6 from the saved results. If you ran only
+  those three cases, use `fits-4.rds`. For each fit in the first measured
+  round it reconstructs the Weibull likelihood from the reported parameters
+  and data, then uses R's `integrate()` on each patient's Gaussian frailty.
+  This measures integration error at each fit's own parameter values.
 * Cases 7 and 8 use 150 IDs from `reduce` and 60 from `dataMultiv`.
   Case 8 compares the historical default with a correctly summed 30 by 30
   tensor and two adaptive rules. Compare the adaptive results with the
