@@ -582,7 +582,7 @@
                 if(frailt_base==0) dimint=2 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
                 if(frailt_base==1) dimint=3 ! deux integrations au niveau essai correspondant aux effets aleatoires correles
                 if (surrogate_gh) then
-                    call integrate_trial(integrale3(ig),dimint,nsujet_trial,ig,npoint,.true.)
+                    call integrate_trial(integrale3(ig),dimint,nsujet_trial,npoint,.true.)
                     posind_i = posind_i + nsujeti(ig)
                     cycle
                 end if
